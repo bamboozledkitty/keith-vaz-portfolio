@@ -14,7 +14,7 @@ export function picture(name, { alt = '', sizes = '100vw', eager = false, cls = 
   return `<picture><source type="image/avif" srcset="${set('avif')}" sizes="${sizes}">${img}</picture>`;
 }
 
-// Case study text keeps pictures as <img data-pic="name" alt="..." ...>.
+// Write-up text keeps pictures as <img data-pic="name" alt="..." ...>.
 export function expandPictures(html) {
   // Pictures side by side get a half-width size hint
   html = html.replace(/<div class="pair">[\s\S]*?<\/div>/g, (blk) => blk.replace(/data-pic=/g, 'data-half data-pic='));

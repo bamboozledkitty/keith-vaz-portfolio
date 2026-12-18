@@ -1,4 +1,4 @@
-// Sheets (case studies, all projects, the picture viewer) open over the
+// Sheets (write-ups, all projects, the picture viewer) open over the
 // current page without loading a new one. Each still has its own address,
 // so a shared link, a reload or a visit with JavaScript off shows the real page.
 const SHEET = /^\/(work\/[^/]+|projects|visual\/\d+)\/$/;
@@ -233,7 +233,7 @@ document.addEventListener('click', (e) => {
 });
 
 // Touch: swipe the viewer's picture sideways for the next one,
-// and pull the case study sheet down by its top bar to close it on a phone.
+// and pull the write-up sheet down by its top bar to close it on a phone.
 let touch = null;
 const phone = matchMedia('(max-width: 700px)');
 document.addEventListener('touchstart', (e) => {

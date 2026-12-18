@@ -1,5 +1,5 @@
 // Makes the link-preview images in public/og (run by hand when they change).
-// site.png follows canvas board D13; case studies use their cover diagram.
+// site.png follows canvas board D13; write-ups use their cover diagram.
 import sharp from 'sharp';
 import fs from 'node:fs';
 import { cases, SITE } from '../src/data/site.js';

@@ -1,5 +1,5 @@
-// All the site's words and links that aren't inside a case study.
-// Case study text lives in src/content/work/<slug>.html.
+// All the site's words and links that aren't inside a write-up.
+// Write-up text lives in src/content/work/<slug>.html.
 
 export const SITE = {
   name: 'Keith Vaz',
@@ -23,7 +23,7 @@ export const cases = [
   { slug: 'design-patterns', title: 'Introducing design patterns at Gojek', meta: 'Gojek, about 6 months', cover: 'cover-patterns' },
   { slug: 'color-grading-plugin', title: 'Accessible color grading with a Figma plugin', meta: 'Gojek', cover: 'cover-plugin' },
 ];
-export const workLede = 'Case studies from Gojek and GoTo';
+export const workLede = 'Write-ups from my design systems work';
 
 export const writing = [
   { t: 'Rethinking AI: The Overdue Upgrade to Humanity', where: 'Medium', href: 'https://keithvaz.medium.com/rethinking-ai-the-overdue-upgrade-to-humanity-bc4e98782a99' },

@@ -3,7 +3,7 @@ export function GET({ site }) {
   const u = (p) => new URL(p, site).href;
   const lines = [
     `# ${SITE.name}`, '', `> ${SITE.description}`, '', intro.lede, '',
-    '## Case studies', ...cases.map((c) => `- [${c.title}](${u(`/work/${c.slug}/`)}): ${c.meta}`), '',
+    '## Write-ups', ...cases.map((c) => `- [${c.title}](${u(`/work/${c.slug}/`)}): ${c.meta}`), '',
     '## Writing', ...writing.map((w) => `- [${w.t}](${w.href})`), '',
     '## Building', ...projects.map((p) => `- [${p.n}](${p.href}): ${p.k}. ${p.d}`), '',
     '## Speaking and mentoring', ...speaking.map((s) => `- [${s.t}](${s.href}): ${s.when}`), '',
