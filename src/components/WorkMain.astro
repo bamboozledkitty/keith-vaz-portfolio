@@ -13,7 +13,7 @@ const { bg = false } = Astro.props;
 <p class="lede">{workLede}.</p>
 </section>
 <section class="list" aria-label="Case studies">
-{cases.map((c, i) => <a class="cs" href={`/work/${c.slug}/`}><Fragment set:html={picture(c.cover, { sizes: '(max-width: 700px) 112px, 240px', eager: !bg && i < 2 })} /><span><span class="t">{c.title}</span><span class="m">{c.meta}</span></span></a>)}
+{cases.map((c, i) => <a class={i === 0 ? 'cs feat' : 'cs'} href={`/work/${c.slug}/`}><Fragment set:html={picture(c.cover, { sizes: i === 0 ? '(max-width: 700px) 112px, (max-width: 1000px) calc(100vw - 64px), 620px' : '(max-width: 700px) 112px, (max-width: 1080px) calc(50vw - 48px), 492px', eager: !bg && i === 0 })} /><span><span class="t">{c.title}</span><span class="m">{c.meta}</span></span></a>)}
 </section>
 </main>
 <Footer />
