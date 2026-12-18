@@ -16,7 +16,9 @@ const next = cases[i + 1];
 const raw = fs.readFileSync(path.join(process.cwd(), 'src/content/work', `${c.slug}.html`), 'utf8');
 const body = expandPictures(raw);
 const lede = (raw.match(/<p class="sl">([\s\S]*?)<\/p>/) || raw.match(/<p>([\s\S]*?)<\/p>/) || [])[1] || '';
-const description = lede.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').slice(0, 200).replace(/\s+\S*$/, '') + (lede.length > 200 ? '…' : '');
+const plain = lede.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').trim();
+// Short ledes go in whole; long ones are cut at a word and marked
+const description = plain.length <= 200 ? plain : plain.slice(0, 200).replace(/\s+\S*$/, '') + '…';
 ---
 <Base title={c.title} description={description} og={`/og/${c.slug}.jpg`} sheet="case" bodyClass="sheet-open">
 <div class="pg" data-base="/work/" data-base-title="Work · Keith Vaz">
