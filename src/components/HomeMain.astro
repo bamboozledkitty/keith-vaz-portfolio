@@ -27,13 +27,13 @@ const { bg = false } = Astro.props;
 </div>
 <div class="cell">
 <h2 class="h2">Building</h2>
-<p class="sub">Apps, plugins and open-source tools</p>
+<p class="sub">Apps, plugins and tools I’ve built and shared</p>
 {projects.filter((p) => p.home).map((p) => <a class="l" href={p.href}>{p.n}<span>{p.k}</span></a>)}
 <a class="l all" href="/projects/">All {projects.length} projects</a>
 </div>
 <div class="cell">
 <h2 class="h2">Speaking and mentoring</h2>
-<p class="sub">Talks at Figma Config and design meetups, plus mentoring</p>
+<p class="sub">Talks at Figma Config and design meetups, and mentoring on ADPList</p>
 {speaking.map((s) => <a class="l" href={s.href}>{s.t}<span>{s.when}</span></a>)}
 </div>
 </section>

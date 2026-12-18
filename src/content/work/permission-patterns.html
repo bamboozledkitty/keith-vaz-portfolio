@@ -1,31 +1,32 @@
 <h1 class="st" id="cs-title">Standardising system permission patterns</h1>
+<p class="sl">Creating one standard way for Gojek’s products to ask users for device permissions.</p>
 <dl class="sf"><div><dt>Company</dt><dd>Gojek</dd></div><div><dt>My role</dt><dd>Design Systems Lead</dd></div><div><dt>Timeline</dt><dd>2 months</dd></div><div class="wide"><dt>Stakeholders</dt><dd>Cross-functional teams, including Product Designers and Mobile Platform Developers</dd></div></dl>
 <img class="scov" data-pic="cover-permissions" alt="" style="aspect-ratio: 1200 / 630; object-fit: cover">
 <section class="ss">
-<h2 class="h2">The challenge</h2>
+<h2 class="h2">The problem</h2>
 <div class="sp">
-<ul><li><b>Inconsistent permission flows.</b> Permission requests, particularly the rationale screens, varied in visuals, structure and timing across different product touchpoints. This led to disjointed and sudden user experiences. For example, the process to request camera access for the chat feature differed significantly from the one for food reviews, despite both being related to the same permission.</li><li><b>Team-specific approaches.</b> The absence of cross-team collaboration led to isolated permission handling. This increased development effort and cost as teams repeatedly created similar features.</li><li><b>Platform non-compliance.</b> The inconsistent permission flows risked non-compliance with platform guidelines. This could harm user trust and create inconsistencies with the overall operating system experience.</li></ul>
+<ul><li><b>Inconsistent flows.</b> Permission requests, especially the rationale screens, looked, read and were timed differently across products, so the experience felt disjointed and abrupt. Asking for camera access in chat, for example, was very different from asking for it in food reviews, even though it’s the same permission.</li><li><b>Every team for itself.</b> Without cross-team collaboration, each team handled permissions on its own and kept rebuilding similar features. That added development effort and cost.</li><li><b>Drifting from the platforms.</b> Inconsistent flows risked breaking iOS and Android guidelines, which could hurt user trust and clash with the rest of the operating system.</li></ul>
 </div>
 </section>
 <section class="ss">
-<h2 class="h2">My approach</h2>
+<h2 class="h2">What I did</h2>
 <div class="sp">
-<ul><li><b>Research.</b> I thoroughly investigated iOS and Android documentation to establish platform-specific best practices and guidelines for requesting user permissions.</li><li><b>Addressing the documentation gap.</b> Recognizing the lack of prior guidelines, I developed comprehensive documentation outlining standardized permission patterns.</li><li><b>Guiding principles.</b> I formulated clear principles based on research insights to keep permission requests consistent and user-centric.</li></ul>
+<ul><li><b>Research.</b> I dug into the iOS and Android documentation to set platform-specific best practices for requesting permissions.</li><li><b>Filled the documentation gap.</b> There were no guidelines before this, so I wrote documentation for standard permission patterns.</li><li><b>Set guiding principles.</b> Based on the research, so every request stays consistent and puts the user first.</li></ul>
 <h3 class="h3">Guiding principles</h3>
-<ul><li><b>Contextual requests.</b> Only request permission when your app clearly needs access to the data or resource, ideally within the context of the feature that requires it.</li><li><b>Essential permissions first.</b> Avoid requesting permissions at launch unless they’re essential for the app’s core functionality.</li><li><b>Transparency and control.</b> Use language that clearly describes how your app uses the requested data or resource. Give users choices and the ability to change permissions later.</li><li><b>Graceful degradation.</b> If the user denies permission, design the experience to degrade gracefully, offering alternative ways to access functionality where possible.</li><li><b>Platform adherence.</b> Follow the guidelines and best practices provided by iOS and Android for a seamless and familiar experience.</li></ul>
-<h3 class="h3">Standardized user flow</h3>
-<p>I developed a structured flow diagram with detailed explanations, incorporating rationale screens and handling diverse user choices.</p>
-<figure class="fig dia"><div class="dsc"><img data-pic="fig-permissions-android" alt="Android permission request flow: optional rationale screen, system dialog, then show rationale again or degrade gracefully when access is refused" loading="lazy"></div><figcaption>Android</figcaption></figure><figure class="fig dia"><div class="dsc"><img data-pic="fig-permissions-ios" alt="iOS permission request flow, with rationale screens and each user choice" loading="lazy"></div><figcaption>iOS</figcaption></figure>
+<ul><li><b>Ask in context.</b> Only ask when the app clearly needs the data or resource, ideally inside the feature that needs it.</li><li><b>Essentials first.</b> Don’t ask at launch unless the permission is essential to the app’s core function.</li><li><b>Be transparent, give control.</b> Say plainly how the app uses the data or resource, give users choices, and let them change their mind later.</li><li><b>Degrade gracefully.</b> If the user says no, the experience should still work, with other ways to get to the feature where possible.</li><li><b>Stick to the platform.</b> Follow iOS and Android guidelines so the experience feels familiar.</li></ul>
+<h3 class="h3">A standard flow</h3>
+<p>I mapped the whole flow, with rationale screens and every user choice, and explained each step.</p>
+<figure class="fig dia"><div class="dsc"><img data-pic="fig-permissions-android" alt="Android permission request flow: optional rationale screen, system dialog, then access or a gracefully degraded experience" loading="lazy"></div><figcaption>Android</figcaption></figure><figure class="fig dia"><div class="dsc"><img data-pic="fig-permissions-ios" alt="iOS permission request flow: optional rationale screen, system dialog, system settings, then access or a gracefully degraded experience" loading="lazy"></div><figcaption>iOS</figcaption></figure>
 <h3 class="h3">Design guidance</h3>
-<p>I provided comprehensive guidelines for designing effective rationale screens, including examples of dos and don’ts.</p>
+<p>I also wrote guidelines for designing rationale screens, with dos and don’ts.</p>
 <figure class="fig"><img data-pic="permission-patterns-2" width="1600" height="967" alt="The documented guidelines for rationale screens" loading="lazy"><figcaption>From the original document: the guidelines for rationale screens.</figcaption></figure>
-<ul><li><b>Collaborative refinement.</b> Improved the guidelines by incorporating detailed feedback from developers over multiple iterations.</li><li><b>Bulk permission exploration.</b> Identified the potential need to request multiple permissions at once in certain flows, then investigated and documented best practices for bulk requests to help teams when these scenarios occur.</li></ul>
+<ul><li><b>Refined with developers.</b> The guidelines got better over several rounds of detailed developer feedback.</li><li><b>Planned for bulk requests.</b> Some flows might need several permissions at once, so I looked into and documented best practices for bulk requests, ready for when teams hit those cases.</li></ul>
 </div>
 </section>
 <section class="ss">
 <h2 class="h2">Results</h2>
 <div class="sp">
-<p>Significant cost savings were realized due to several factors:</p>
-<ul><li><b>Reduced development time.</b> The standardized pattern streamlined permission flow design and implementation, shortening the overall development cycle.</li><li><b>Minimized redundancy.</b> The need to reinvent permission flows was eliminated, preventing duplication of effort and resources.</li><li><b>Enhanced efficiency.</b> The consistent patterns increased developer efficiency and reduced debugging time.</li></ul>
+<p>The standard pattern led to significant cost savings, for three reasons:</p>
+<ul><li><b>Less development time.</b> Designing and building permission flows got faster, which shortened the whole development cycle.</li><li><b>No reinventing the wheel.</b> Teams stopped rebuilding permission flows from scratch, so effort and resources weren’t duplicated.</li><li><b>More efficient developers.</b> Consistent patterns made developers more efficient and cut debugging time.</li></ul>
 </div>
 </section>

@@ -40,19 +40,19 @@ export const writing = [
 export const writingLede = 'Ten essays and thought experiments';
 
 export const projects = [
-  { n: 'Take the Wheel', k: 'Claude Code plugin', d: 'You set the goal, the agent takes the wheel: plain language, decide and report, for the whole session.', href: 'https://github.com/bamboozledkitty/take-the-wheel', home: true },
+  { n: 'Take the Wheel', k: 'Claude Code plugin', d: 'You set the goal and the agent takes the wheel. It makes the calls and reports back in plain language, for the whole session.', href: 'https://github.com/bamboozledkitty/take-the-wheel', home: true },
   { n: 'Queen Bee', k: 'Mac app', d: 'Build and run flows of Claude Code agents on a canvas.', href: 'https://github.com/bamboozledkitty/queen-bee', home: true },
   { n: 'FreeBy: Financial Freedom Calculator', k: 'iOS app', d: 'Works out your path to financial freedom from what you earn, spend and save.', href: 'https://apps.apple.com/in/app/freeby/id6746725315', home: true },
   { n: 'Agent Flows', k: 'Claude Code tool', d: 'Link Claude agents and logic cards into flows on a canvas, inside Claude Code.', href: 'https://github.com/bamboozledkitty/agent-flows' },
-  { n: 'Process Guard', k: 'Menu bar app', d: 'A lightweight macOS menu bar app that keeps an eye on CPU-heavy processes.', href: 'https://github.com/bamboozledkitty/process-guard' },
+  { n: 'Process Guard', k: 'Menu bar app', d: 'A small macOS menu bar app that keeps an eye on CPU-heavy processes.', href: 'https://github.com/bamboozledkitty/process-guard' },
   { n: 'Poofy', k: 'SwiftUI utility', d: 'Makes random GPS points within a set radius and exports them as GPX files for location testing.', href: 'https://github.com/bamboozledkitty/poofy' },
   { n: 'Screen Size Tester', k: 'Figma plugin', d: 'Checks a design across common screen sizes, right in Figma.', href: 'https://www.figma.com/community/plugin/1237078592990041446/screen-size-tester' },
-  { n: 'Asphalt, color grading based on USWDS', k: 'Figma plugin', d: 'Builds colour grades in Figma based on the US Web Design System.', href: 'https://www.figma.com/community/plugin/1134704770739880058/asphalt-color-grading-based-on-uswds' },
+  { n: 'Asphalt, color grading based on USWDS', k: 'Figma plugin', d: 'Builds color grades in Figma based on the US Web Design System.', href: 'https://www.figma.com/community/plugin/1134704770739880058/asphalt-color-grading-based-on-uswds' },
 ];
 export const githubAll = 'https://github.com/bamboozledkitty';
 
 export const speaking = [
-  { t: 'Mentoring on ADPList', when: '2022 to now', href: 'https://adplist.org/mentors/keith-vaz' },
+  { t: 'Mentoring on ADPList', when: '2022-2025', href: 'https://adplist.org/mentors/keith-vaz' },
   { t: 'Config Watch Party, Friends of Figma Bangalore', when: '2024', href: 'https://www.linkedin.com/feed/update/urn:li:activity:7216776217260146688/' },
   { t: 'ADPList Bangalore meetup talk', when: '2024', href: 'https://www.linkedin.com/posts/keeithvaz_had-a-great-evening-today-at-adplists-bangalore-share-7154495796992733184-9znS/' },
   { t: 'Config talk: designing a super app for Southeast Asia', when: '2022', href: 'https://www.linkedin.com/posts/keeithvaz_config2022-share-6933108247901913088-TLht/' },
@@ -60,9 +60,9 @@ export const speaking = [
 
 export const experience = [
   { co: 'Salesforce', role: 'Lead Product Designer, Design Systems', when: '2025 to now' },
-  { co: 'Jio', role: 'Senior Design Engineer', when: '2024 to 2025' },
+  { co: 'Reliance Jio', role: 'Senior Design Engineer', when: '2024 to 2025' },
   { co: 'Gojek', role: 'Interaction Designer, then Senior Designer, Design Systems', when: '2020 to 2024' },
-  { co: 'Ketto', role: 'Interaction Designer', when: '2018 to 2020' },
+  { co: 'Ketto Crowdfunding', role: 'Interaction Designer', when: '2018 to 2020' },
 ];
 
 export const stills = [
