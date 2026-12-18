@@ -1,0 +1,61 @@
+---
+import '../styles/site.css';
+import { SITE } from '../data/site.js';
+interface Props { title?: string; description?: string; og?: string; sheet?: string; bodyClass?: string }
+const { title, description = SITE.description, og = '/og/site.png', sheet = '', bodyClass = '' } = Astro.props;
+const preview = import.meta.env.PREVIEW === '1' || process.env.PREVIEW === '1';
+const fullTitle = title ? `${title} · ${SITE.name}` : SITE.name;
+const canonical = new URL(Astro.url.pathname, SITE.url).href;
+const ogUrl = new URL(og, Astro.site).href;
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{fullTitle}</title>
+<meta name="description" content={description}>
+{preview ? <meta name="robots" content="noindex, nofollow"> : <link rel="canonical" href={canonical}>}
+<meta property="og:type" content="website">
+<meta property="og:site_name" content={SITE.name}>
+<meta property="og:title" content={fullTitle}>
+<meta property="og:description" content={description}>
+<meta property="og:url" content={preview ? new URL(Astro.url.pathname, Astro.site).href : canonical}>
+<meta property="og:image" content={ogUrl}>
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrument-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+{sheet && <script is:inline define:vars={{ sheet }}>try{if(sessionStorage.getItem('sheet')===sheet)document.documentElement.classList.add('calm')}catch(e){}</script>}
+</head>
+<body class={bodyClass}>
+<slot />
+<script is:inline define:vars={{ sheet }}>
+try{sheet?sessionStorage.setItem('sheet',sheet):sessionStorage.removeItem('sheet')}catch(e){}
+(function(){
+  var s=document.querySelector('[data-close]');
+  if(!s) return;
+  var close=s.getAttribute('data-close');
+  function leave(e){
+    // Going back keeps the page's scroll position when we came from it
+    try{var r=document.referrer&&new URL(document.referrer);
+      if(r&&r.origin===location.origin&&r.pathname===close&&history.length>1){if(e)e.preventDefault();history.back();return}}catch(x){}
+    if(!e) location.href=close;
+  }
+  document.querySelectorAll('a[href="'+close+'"][data-closer]').forEach(function(a){a.addEventListener('click',leave)});
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape'){leave(null)}
+    var n=s.getAttribute('data-next'),p=s.getAttribute('data-prev');
+    if(s.hasAttribute('data-arrows')){if(e.key==='ArrowRight'&&n)location.href=n;if(e.key==='ArrowLeft'&&p)location.href=p}
+  });
+  if(s.focus) s.focus({preventScroll:true});
+})();
+</script>
+</body>
+</html>

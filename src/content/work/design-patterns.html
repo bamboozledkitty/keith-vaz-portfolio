@@ -1,0 +1,52 @@
+<h1 class="st" id="cs-title">Introducing design patterns at Gojek</h1>
+<p class="sl">Laying the foundation for patterns at Gojek to reduce design and development effort on repetitive flows and interactions.</p>
+<dl class="sf"><div><dt>Company</dt><dd>Gojek</dd></div><div><dt>My role</dt><dd>Core designer driving the project</dd></div><div><dt>Timeline</dt><dd>About 6 months</dd></div></dl>
+<img class="scov" data-pic="cover-patterns" alt="" style="aspect-ratio: 1200 / 630; object-fit: cover">
+<section class="ss">
+<h2 class="h2">Problem</h2>
+<div class="sp">
+<p>Gojek’s rapid growth revealed a need for consistent design and technical processes to serve over 250 million users in 3 countries through 4 different apps.</p>
+</div>
+</section>
+<section class="ss">
+<h2 class="h2">My role</h2>
+<div class="sp">
+<ul><li>Core designer driving the project.</li><li>Advocating for stakeholder buy-in, since the work relied heavily on product adoption.</li><li>The communication link between product teams and engineering.</li><li>Secondary research to arrive at a scalable solution.</li><li>Driving discussions with the engineering lead on scalable technical solutions.</li><li>Running workshops within the design systems team to gather input on the approaches and progress.</li></ul>
+</div>
+</section>
+<section class="ss">
+<h2 class="h2">Process</h2>
+<div class="sp">
+<h3 class="h3">Starting with a not-so-clean slate</h3>
+<p>The interaction design team had started an exercise to identify patterns within the Gojek app and found 15 potential patterns to standardise, but momentum was lost for lack of prioritisation. With the topic back in the spotlight, we needed to ask product teams which patterns mattered most to users for consistency and design.</p>
+<h3 class="h3">Prioritising patterns</h3>
+<p>Product teams quickly came back with flows that were repetitive and could use standardisation in both interaction and visuals. Among them:</p>
+<ul><li>Checkout, where users review their order and pay.</li><li>System permissions, which request device permissions such as location.</li><li>Saved addresses, where users save an address to reuse next time.</li></ul>
+<p>Gojek being a service application, these flows stood out as patterns that would benefit most from standardising.</p>
+<h3 class="h3">Why patterns</h3>
+<p>Thoughtful application of patterns keeps products intuitive and their features robust.</p>
+<ul><li><b>Consistency.</b> Consistent visuals and interactions make our apps and flows more familiar, improving brand recognition and retention.</li><li><b>Predictability.</b> A predictable experience reduces cognitive load and helps users complete their tasks faster.</li><li><b>Efficiency.</b> Patterns cut the time and cost of designing components, screens and interactions, since products don’t reinvent the wheel. A pattern library fosters code reuse and less testing, raising code quality.</li></ul>
+<h3 class="h3">Scalable architecture</h3>
+<p>Before creating patterns, we drafted an architecture to deploy them in both design and code.</p>
+<p><b>Code.</b> After months of collaborating with the UX engineering lead, we concluded there was no feasible way to deploy patterns in code at the scale we intended. Feasible is the key word: there may be a way, but with our bandwidth and resources we couldn’t find a viable one.</p>
+<p><b>Design.</b> Before building a Figma library of screens, I identified the types of patterns we’d meet and narrowed them to three.</p>
+<figure class="fig"><img data-pic="design-patterns-2" width="1600" height="788" alt="Documentation on pattern types" loading="lazy"><figcaption>A screenshot of the documentation on patterns.</figcaption></figure>
+<ul><li><b>Behavioural.</b> Defined by a consistent interaction, flow or concept. Often not a visible component, and relies heavily on technical documentation. For example system permissions, error flows and navigation.</li><li><b>Simple.</b> Crafted as components, often an add-on to existing component documentation. For example a country or region selector, or a date and time picker.</li><li><b>Complex.</b> Larger flows with more than one step and edge cases. Not a reusable component in design or code; products own and maintain them. For example checkout or saving an address.</li></ul>
+<p>Once a pattern’s type is identified, the next step is to collect all its possible use cases.</p>
+<h3 class="h3">Gathering use cases</h3>
+<p>To begin, I organised a call with the design leads of our product teams and the Head of Design to show our goal and give an overview of the plan.</p>
+<figure class="fig"><img data-pic="design-patterns-3" width="1600" height="747" alt="Walkthrough deck presented to stakeholders" loading="lazy"><figcaption>A preview of the walkthrough deck presented to stakeholders.</figcaption></figure>
+<p>The plan was well received, and product leads committed people to gather use cases in their products, using a template I made in a shared Google Doc to keep it as frictionless as possible.</p>
+<p>We then documented each pattern with a template I created: the products it’s used in, its type, a brief, the problem it solves, the solution (Figma component, anatomy, library components, happy flow and edge cases), dos and don’ts, code dependencies, and examples from other products in the industry.</p>
+<p>I also told designers what not to do: don’t fine-tune patterns to specific contexts and use cases, and don’t approach problems the wrong way by over-relying on patterns.</p>
+<h3 class="h3">Auditing and prioritising adoption</h3>
+<p>Patterns should be reviewed and audited regularly to keep delivery quality high. For this I used severity ratings as recommended by the <a href="https://www.nngroup.com/articles/how-to-rate-the-severity-of-usability-problems/">Nielsen Norman Group</a>.</p>
+</div>
+</section>
+<section class="ss">
+<h2 class="h2">Impact and learnings</h2>
+<div class="sp">
+<ul><li>The journey took almost 6 months and ended with 2 patterns documented. I documented System Permission flows, the guidelines product teams follow when asking for permissions such as location, contacts and SMS access.</li><li>It laid the foundations for future patterns and made shipping new ones more efficient.</li><li>A key lesson was the value of a deliberate, thoughtful approach. Rather than rushing to solutions, analyse the problem and ask difficult questions. Many stakeholders, me included, first believed patterns could easily be shared and reused across the organisation. Conversations with engineering and research with other organisations showed that was unrealistic.</li></ul>
+<figure class="fig"><img data-pic="design-patterns-4" width="1600" height="627" alt="List of patterns and those in progress" loading="lazy"><figcaption>A preview of the list of patterns, and those in progress.</figcaption></figure>
+</div>
+</section>

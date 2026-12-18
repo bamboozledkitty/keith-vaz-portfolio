@@ -1,0 +1,36 @@
+---
+import fs from 'node:fs';
+import path from 'node:path';
+import Base from '../../layouts/Base.astro';
+import WorkMain from '../../components/WorkMain.astro';
+import { cases } from '../../data/site.js';
+import { expandPictures } from '../../lib/pic.js';
+
+export function getStaticPaths() {
+  return cases.map((c, i) => ({ params: { slug: c.slug }, props: { i } }));
+}
+const { i } = Astro.props;
+const c = cases[i];
+const prev = cases[i - 1];
+const next = cases[i + 1];
+const raw = fs.readFileSync(path.join(process.cwd(), 'src/content/work', `${c.slug}.html`), 'utf8');
+const body = expandPictures(raw);
+const lede = (raw.match(/<p class="sl">([\s\S]*?)<\/p>/) || raw.match(/<p>([\s\S]*?)<\/p>/) || [])[1] || '';
+const description = lede.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').slice(0, 200).replace(/\s+\S*$/, '') + (lede.length > 200 ? '…' : '');
+---
+<Base title={c.title} description={description} og={`/og/${c.slug}.jpg`} sheet="case" bodyClass="sheet-open">
+<div class="pg">
+<div class="bgp" aria-hidden="true" inert><WorkMain bg /></div>
+<a class="scrim" href="/work/" data-closer aria-label="Close case study" tabindex="-1"></a>
+<aside class="rs" role="dialog" aria-modal="true" aria-labelledby="cs-title" tabindex="-1" data-close="/work/">
+<div class="rsh"><span>Work</span><a class="x" href="/work/" data-closer aria-label="Close"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"></path></svg></a></div>
+<div class="rsb">
+<article set:html={body} />
+<nav class="snx" aria-label="More case studies">
+{prev ? <a href={`/work/${prev.slug}/`}><span>Previous</span>{prev.title}</a> : <span></span>}
+{next ? <a class="r" href={`/work/${next.slug}/`}><span>Next</span>{next.title}</a> : <a class="r" href="/work/"><span>Next</span>Back to all work</a>}
+</nav>
+</div>
+</aside>
+</div>
+</Base>

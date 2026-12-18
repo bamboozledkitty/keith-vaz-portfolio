@@ -1,0 +1,31 @@
+<h1 class="st" id="cs-title">Standardising system permission patterns</h1>
+<dl class="sf"><div><dt>Company</dt><dd>Gojek</dd></div><div><dt>My role</dt><dd>Design Systems Lead</dd></div><div><dt>Timeline</dt><dd>2 months</dd></div><div class="wide"><dt>Stakeholders</dt><dd>Cross-functional teams, including Product Designers and Mobile Platform Developers</dd></div></dl>
+<img class="scov" data-pic="cover-permissions" alt="" style="aspect-ratio: 1200 / 630; object-fit: cover">
+<section class="ss">
+<h2 class="h2">The challenge</h2>
+<div class="sp">
+<ul><li><b>Inconsistent permission flows.</b> Permission requests, particularly the rationale screens, varied in visuals, structure and timing across different product touchpoints. This led to disjointed and sudden user experiences. For example, the process to request camera access for the chat feature differed significantly from the one for food reviews, despite both being related to the same permission.</li><li><b>Team-specific approaches.</b> The absence of cross-team collaboration led to isolated permission handling. This increased development effort and cost as teams repeatedly created similar features.</li><li><b>Platform non-compliance.</b> The inconsistent permission flows risked non-compliance with platform guidelines. This could harm user trust and create inconsistencies with the overall operating system experience.</li></ul>
+</div>
+</section>
+<section class="ss">
+<h2 class="h2">My approach</h2>
+<div class="sp">
+<ul><li><b>Research.</b> I thoroughly investigated iOS and Android documentation to establish platform-specific best practices and guidelines for requesting user permissions.</li><li><b>Addressing the documentation gap.</b> Recognizing the lack of prior guidelines, I developed comprehensive documentation outlining standardized permission patterns.</li><li><b>Guiding principles.</b> I formulated clear principles based on research insights to keep permission requests consistent and user-centric.</li></ul>
+<h3 class="h3">Guiding principles</h3>
+<ul><li><b>Contextual requests.</b> Only request permission when your app clearly needs access to the data or resource, ideally within the context of the feature that requires it.</li><li><b>Essential permissions first.</b> Avoid requesting permissions at launch unless they’re essential for the app’s core functionality.</li><li><b>Transparency and control.</b> Use language that clearly describes how your app uses the requested data or resource. Give users choices and the ability to change permissions later.</li><li><b>Graceful degradation.</b> If the user denies permission, design the experience to degrade gracefully, offering alternative ways to access functionality where possible.</li><li><b>Platform adherence.</b> Follow the guidelines and best practices provided by iOS and Android for a seamless and familiar experience.</li></ul>
+<h3 class="h3">Standardized user flow</h3>
+<p>I developed a structured flow diagram with detailed explanations, incorporating rationale screens and handling diverse user choices.</p>
+<figure class="fig"><img data-pic="permission-patterns-1" width="1600" height="587" alt="Permission request flow, with rationale screens and each user choice" loading="lazy"></figure>
+<h3 class="h3">Design guidance</h3>
+<p>I provided comprehensive guidelines for designing effective rationale screens, including examples of dos and don’ts.</p>
+<figure class="fig"><img data-pic="permission-patterns-2" width="1600" height="967" alt="The documented guidelines for rationale screens" loading="lazy"><figcaption>From the original document: the guidelines for rationale screens.</figcaption></figure>
+<ul><li><b>Collaborative refinement.</b> Improved the guidelines by incorporating detailed feedback from developers over multiple iterations.</li><li><b>Bulk permission exploration.</b> Identified the potential need to request multiple permissions at once in certain flows, then investigated and documented best practices for bulk requests to help teams when these scenarios occur.</li></ul>
+</div>
+</section>
+<section class="ss">
+<h2 class="h2">Results</h2>
+<div class="sp">
+<p>Significant cost savings were realized due to several factors:</p>
+<ul><li><b>Reduced development time.</b> The standardized pattern streamlined permission flow design and implementation, shortening the overall development cycle.</li><li><b>Minimized redundancy.</b> The need to reinvent permission flows was eliminated, preventing duplication of effort and resources.</li><li><b>Enhanced efficiency.</b> The consistent patterns increased developer efficiency and reduced debugging time.</li></ul>
+</div>
+</section>

@@ -1,0 +1,31 @@
+---
+import Base from '../../layouts/Base.astro';
+import { stills } from '../../data/site.js';
+import { picture } from '../../lib/pic.js';
+export function getStaticPaths() {
+  return stills.map((s, i) => ({ params: { n: String(i + 1) }, props: { i } }));
+}
+const { i } = Astro.props;
+const s = stills[i];
+const total = stills.length;
+const prev = `/visual/${((i - 1 + total) % total) + 1}/`;
+const next = `/visual/${((i + 1) % total) + 1}/`;
+---
+<Base title="Visual design" description={s.caption}>
+<div class="pg">
+<div class="wrap" role="dialog" aria-label="Visual design viewer" tabindex="-1" data-close="/#visual-design" data-arrows data-prev={prev} data-next={next}>
+<div class="vbar">
+<span>Visual design, {i + 1} of {total}</span>
+<a class="btn" href="/#visual-design" data-closer>Close</a>
+</div>
+<Fragment set:html={picture(s.pic, { alt: s.alt, cls: 'vimg', eager: true, sizes: '(max-width: 1024px) calc(100vw - 40px), 960px' })} />
+<div class="vcap">
+<p>{s.caption}</p>
+<nav aria-label="Samples">
+<a class="btn" href={prev}>Previous</a>
+<a class="btn" href={next}>Next</a>
+</nav>
+</div>
+</div>
+</div>
+</Base>

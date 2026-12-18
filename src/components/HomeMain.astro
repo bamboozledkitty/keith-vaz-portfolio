@@ -1,0 +1,53 @@
+---
+import Header from './Header.astro';
+import Footer from './Footer.astro';
+import { SITE, intro, cases, workLede, writing, writingLede, projects, speaking, experience, stills } from '../data/site.js';
+import { picture } from '../lib/pic.js';
+const { bg = false } = Astro.props;
+---
+<div class="wrap">
+<Header skip={!bg} />
+<main id={bg ? undefined : 'main'}>
+<section class="intro">
+<h1 class="h1">{intro.title}</h1>
+<p class="lede">{intro.lede}</p>
+</section>
+<section id="strands" class="cells">
+<div class="cell">
+<h2 class="h2">Work</h2>
+<p class="sub">{workLede}</p>
+{cases.slice(0, 4).map((c) => <a class="l" href={`/work/${c.slug}/`}>{c.title}</a>)}
+<a class="l all" href="/work/">All {cases.length} case studies</a>
+</div>
+<div class="cell">
+<h2 class="h2">Writing</h2>
+<p class="sub">{writingLede}</p>
+{writing.slice(0, 4).map((w) => <a class="l" href={w.href}>{w.t}</a>)}
+<a class="l all" href="/writing/">All {writing.length} essays</a>
+</div>
+<div class="cell">
+<h2 class="h2">Building</h2>
+<p class="sub">Apps, plugins and open-source tools</p>
+{projects.filter((p) => p.home).map((p) => <a class="l" href={p.href}>{p.n}<span>{p.k}</span></a>)}
+<a class="l all" href="/projects/">All {projects.length} projects</a>
+</div>
+<div class="cell">
+<h2 class="h2">Speaking and mentoring</h2>
+<p class="sub">Talks at Figma Config and design meetups, plus mentoring</p>
+{speaking.map((s) => <a class="l" href={s.href}>{s.t}<span>{s.when}</span></a>)}
+</div>
+</section>
+<section style="margin-top: 40px">
+<h2 class="lab">Experience</h2>
+{experience.map((e) => <div class="l"><b>{e.co}</b><i>{e.role}</i><span>{e.when}</span></div>)}
+<a class="l all" href={SITE.resume}>Open résumé (PDF)</a>
+</section>
+<section id="visual-design" style="margin-top: 72px">
+<h2 class="lab">Visual design</h2>
+<div class="imgs">
+{stills.map((s, i) => <a href={`/visual/${i + 1}/`} set:html={picture(s.pic, { alt: s.alt, sizes: '(max-width: 700px) calc(100vw - 40px), 328px', style: 'aspect-ratio: 4 / 3' })} />)}
+</div>
+</section>
+</main>
+<Footer />
+</div>

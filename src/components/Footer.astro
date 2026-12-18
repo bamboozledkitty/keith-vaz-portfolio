@@ -1,0 +1,9 @@
+---
+import { elsewhere } from '../data/site.js';
+---
+<footer id="contact" class="ft">
+<p class="big">Reach out to me on</p>
+<nav class="nav" aria-label="Elsewhere">
+{elsewhere.map((l) => <a href={l.href}>{l.t}</a>)}
+</nav>
+</footer>

@@ -1,0 +1,15 @@
+---
+import { SITE } from '../data/site.js';
+const { current = '', skip = true } = Astro.props;
+const cur = (k) => (current === k ? { class: 'cur', 'aria-current': 'page' } : {});
+---
+{skip && <a class="skip" href="#main">Skip to content</a>}
+<header class="hd">
+<a class="me" href="/">Keith</a>
+<nav class="nav" aria-label="Main">
+<a href="/work/" {...cur('work')}>Work</a>
+<a href="/writing/" {...cur('writing')}>Writing</a>
+<a href={SITE.resume}>Résumé</a>
+<a href="#contact">Contact</a>
+</nav>
+</header>

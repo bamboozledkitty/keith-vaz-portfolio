@@ -1,41 +1,8 @@
-# Keith Vaz Portfolio
+# keithvaz.xyz
 
-A personal bento-style portfolio showcasing design systems work, apps, visual design samples, and ideas.
+Keith's portfolio. Plain static site built with Astro from the "D" design on the canvas.
 
-## Features
-
-- 🎨 **Bento-style Grid**: A modular layout inspired by [bento.me](https://bento.me), featuring drag-and-drop customization.
-- 📱 **Responsive Design**: Fluid transitions between desktop and mobile layouts.
-- 🔐 **Admin Interface**: A secure dashboard for real-time content management, built with GitHub OAuth and Cloudflare Workers.
-- 🔍 **SEO & AI Ready**: Statically generated (SSG) for instant loading, full search engine visibility, and LLM discoverability via `llms.txt`.
-- 🚀 **Automation**: CI/CD pipeline with GitHub Actions for automated static export and deployment.
-
-## Design Inspiration
-
-This project is a tribute to the original [bento.me](https://bento.me). When they announced their shutdown, I wanted to preserve that unique "digital garden" feel and modular layout for my own work. This portfolio is an implementation of that aesthetic, built from scratch to be self-hosted and fully customizable.
-
-## Tech Stack
-
-- **Framework**: Next.js 15 (App Router), React 19, TypeScript
-- **Styling**: Tailwind CSS 4, Radix UI
-- **Drag & Drop**: @dnd-kit
-- **Backend/Auth**: Cloudflare Workers, GitHub OAuth
-- **Deployment**: GitHub Pages
-
-## Development
-
-```bash
-# Install dependencies
-npm install
-
-# Start development server
-npm run dev
-
-# Build for production
-npm run build
-```
-
-## Live Site
-
-View the live portfolio: [keithvaz.xyz](https://keithvaz.xyz/)
-
+- Words and links: `src/data/site.js`. Case studies: `src/content/work/<slug>.html`.
+- Pictures: put originals in `src-assets/pictures/`, then `npm run images` makes the sizes in `public/img/` (committed, so builds are quick).
+- Link preview images: `node scripts/og.mjs` and screenshots `node scripts/dev-screenshots.mjs` need `npm i --no-save puppeteer-core @sparticuz/chromium` first.
+- Build: `npm run build` → `dist/`. Preview build: `PREVIEW=1 PREVIEW_URL=https://… npm run build` (hidden from search engines).

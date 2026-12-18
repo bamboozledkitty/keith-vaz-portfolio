@@ -1,0 +1,20 @@
+---
+import Header from './Header.astro';
+import Footer from './Footer.astro';
+import { cases, workLede } from '../data/site.js';
+import { picture } from '../lib/pic.js';
+const { bg = false } = Astro.props;
+---
+<div class="wrap">
+<Header current="work" skip={!bg} />
+<main id={bg ? undefined : 'main'}>
+<section class="intro">
+<h1 class="h1">Work</h1>
+<p class="lede">{workLede}.</p>
+</section>
+<section class="list" aria-label="Case studies">
+{cases.map((c, i) => <a class="cs" href={`/work/${c.slug}/`}><Fragment set:html={picture(c.cover, { sizes: '(max-width: 700px) 112px, 240px', eager: !bg && i < 2 })} /><span><span class="t">{c.title}</span><span class="m">{c.meta}</span></span></a>)}
+</section>
+</main>
+<Footer />
+</div>

@@ -1,0 +1,21 @@
+---
+import Base from '../../layouts/Base.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import { writing, writingLede } from '../../data/site.js';
+---
+<Base title="Writing" description={`${writingLede}.`}>
+<div class="pg"><div class="wrap">
+<Header current="writing" />
+<main id="main">
+<section class="intro">
+<h1 class="h1">Writing</h1>
+<p class="lede">{writingLede}.</p>
+</section>
+<section class="list" aria-label="Essays">
+{writing.map((w) => <a class="w" href={w.href}><span class="t">{w.t}</span><span class="m">{w.where}</span></a>)}
+</section>
+</main>
+<Footer />
+</div></div>
+</Base>

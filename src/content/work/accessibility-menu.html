@@ -1,0 +1,61 @@
+<h1 class="st" id="cs-title">Accessibility menu for Gojek</h1>
+<p class="sl">Creating a menu that lets users enhance their experience by controlling device-level accessibility settings.</p>
+<dl class="sf"><div><dt>Company</dt><dd>Gojek</dd></div><div class="wide"><dt>My role</dt><dd>Drove the initiative from the design system team</dd></div></dl>
+<img class="scov" data-pic="cover-a11y" alt="" style="aspect-ratio: 1200 / 630; object-fit: cover">
+<section class="ss">
+<h2 class="h2">Problem</h2>
+<div class="sp">
+<div class="stats"><p><b>12.15%</b>of people in Indonesia are differently abled, per <a href="https://www.republika.co.id/berita/nasional/umum/16/12/16/oi9ruf384-indonesia-miliki-12-persen-penyandang-disabilitas">2016 University of Indonesia research</a></p></div>
+<p>Supporting basic device-level accessibility options greatly expands your audience, and makes the service equally immersive for users who would otherwise have a sub-par experience. In pure numbers these users may be a minority for Gojek, but research and data showed them to be power users with high order values each month. The potential to increase their orders was huge.</p>
+</div>
+</section>
+<section class="ss">
+<h2 class="h2">My role</h2>
+<div class="sp">
+<ul><li>Driving the initiative from the design system team.</li><li>Collaborated with UX Research to test design explorations.</li><li>Collaborated with the product team to craft end-to-end user journeys.</li><li>Secondary research to benchmark Gojek against industry-leading applications.</li><li>Designing the final menu that users interact with.</li></ul>
+</div>
+</section>
+<section class="ss">
+<h2 class="h2">Process</h2>
+<div class="sp">
+<h3 class="h3">Comparative analysis and shortlisting</h3>
+<p>I started with an analysis of prominent applications, among them Twitter, Slack, iOS native settings, Discord and Zero.</p>
+<figure class="fig"><img data-pic="accessibility-menu-2" width="1600" height="828" alt="Comparison document of accessibility settings across applications" loading="lazy"><figcaption>A snapshot of the document used to compare applications.</figcaption></figure>
+<p>With a good idea of the features common to these applications, I shortlisted those that made sense for Gojek and grouped them into three broad categories.</p>
+<div class="set"><h4>Display</h4><div class="r"><b>Contrast</b><i>Toggle</i><span>Increased color contrast to help you see clearer.</span></div><div class="r"><b>Text size</b><i>Size presets on a slider</i><span>Control to adjust font size within the app.</span></div><div class="r"><b>Dark mode</b><i>Toggle</i><span>Enables dark mode manually or in sync with the device.</span></div><div class="r"><b>Dyslexic mode</b><i></i><span>Enables a dyslexia-friendly font.</span></div><h4>Sound and vibration</h4><div class="r"><b>Sounds</b><i>Toggle</i><span>Manage all in-app sound effects from alerts and notifications.</span></div><div class="r"><b>Vibration</b><i>Toggle</i><span>Manage all in-app vibration and haptics.</span></div><h4>Animation and video</h4><div class="r"><b>Animations</b><i>Toggle</i><span>Limits in-app motion and transitions.</span></div><div class="r"><b>Video autoplay</b><i>List of preferences</i><span>Control autoplay of videos across the Gojek app, including GoPlay previews.</span></div></div>
+<h3 class="h3">Feasibility in check</h3>
+<p>These settings were vetted by the UX engineering team so we could deploy them seamlessly and with minimal effort for the product’s developers.</p>
+<p>We also made sure close to zero custom components were needed. Every token and component would come directly from the design system to keep efficiency at its maximum.</p>
+</div>
+</section>
+<section class="ss cont">
+<div class="sp">
+<h3 class="h3">Deciding on entry points</h3>
+<p>Picture cruising down the street in a partially invisible car, feeling around for the door handles every time you go to the grocery store. Now imagine a button that turns the car into a shining beacon, so the handles jump out at you.</p>
+<p>That is what an accessibility menu is to a mobile app. We cannot expect users to find it only after they’ve struggled to sign up, navigated the menus and finally found the settings that help them use the app better. We had to cut the steps to discover it, and what better way than adding it to the welcome screen, the first screen after the splash screen.</p>
+<figure class="fig"><img data-pic="accessibility-menu-3" width="1600" height="752" alt="Welcome screen and Profile screen of the Gojek app with the accessibility menu highlighted" loading="lazy"><figcaption>The Welcome screen and the Profile screen, with the accessibility menu highlighted.</figcaption></figure>
+<p><b>1. Welcome screen.</b> An entry point here was the closest we could get to letting users enhance their experience before they began using the app. Space and the overall visual aesthetic meant a relatively small component, and keeping development effort minimal ruled out drastic redesigns of this screen.</p>
+<p><b>2. Profile screen.</b> The second entry point users could always fall back on was the profile section. We added an App accessibility section with a badge to show it was new. Both entry points take the user to the same menu.</p>
+<h3 class="h3">The menu</h3>
+<p>Once the entry points were final, I explored the visuals and the user journey. The interface was simple and straightforward, guided by two principles: keep interactions as close as possible to the system-level interactions for the same features, and use our core design system components to keep the cost of development to a minimum.</p>
+<figure class="fig"><img data-pic="accessibility-menu-4" width="1600" height="1998" alt="Overall preview of the accessibility menu user flow" loading="lazy"><figcaption>A preview of the overall user flow.</figcaption></figure>
+<h3 class="h3">Design choices</h3>
+<ul><li>The main menu shows a brief disclaimer that the settings are not permanent, reducing anxiety for new users about what these settings do.</li><li>The Contrast and Dark mode toggles stay in sync with the device’s system settings. If dark mode is on for the device, the Gojek app follows it, but users can turn it off within the app.</li><li>Turning on dark mode shows a bottom sheet explaining the feature is in testing and asking for interest. This tracks two data points, the toggle intent and consent to be notified, which give us leverage with product teams to improve compliance with design system tokens and components.</li><li>The text size slider increases text by 1 point, up to 4 points, over and above the system text size.</li><li>The remaining settings, though available in other apps, were not fully understood by participants in our user testing. We will iterate on them or deprioritise them until data validates their use.</li></ul>
+</div>
+</section>
+<section class="ss">
+<h2 class="h2">Impact metrics</h2>
+<div class="sp">
+<h3 class="h3">Primary metrics</h3>
+<ul><li>Possible reduction in customer care tickets about accessibility issues.</li><li>Possible increase in diffabled users on the consumer app, measured by comparing joining dates with when they enable an accessibility option.</li><li>Retention of diffabled users.</li><li>Drop-off and abandoned sessions of diffabled users.</li></ul>
+<h3 class="h3">Secondary metrics</h3>
+<ul><li>Qualitative feedback from diffabled users, as part of periodic usability audits across user segments.</li><li>The kinds of diffabled users coming in, inferred from which toggles are enabled.</li></ul>
+<p class="call">Diffabled stands for differently abled. It is more inclusive than tagging users as disabled.</p>
+</div>
+</section>
+<section class="ss">
+<h2 class="h2">Learnings</h2>
+<div class="sp">
+<ul><li>Accessibility can mean very different things to different users.</li><li>Tracking and measuring accessibility needs R&amp;D to get more accurate usage data.</li><li>Some user testing feedback said the copy was hard to understand. We had based it on other applications, but our audience was very different, so much of it had to be rephrased, with localisation in mind.</li></ul>
+</div>
+</section>
