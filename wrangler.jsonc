@@ -1,0 +1,11 @@
+// Only for the unlisted preview on Cloudflare (kvsite-dejcz1j.keith-klv.workers.dev).
+// The live site at keithvaz.xyz is published by GitHub Pages, not this file.
+{
+  "name": "kvsite-dejcz1j",
+  "compatibility_date": "2026-12-17",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash"
+  }
+}
