@@ -15,8 +15,8 @@ export const intro = {
 
 // Order = order on Work and Home (Impact first, his pick 18 Dec)
 export const cases = [
-  { slug: 'design-systems-impact', title: 'Quantifying design systems impact', meta: 'Gojek, Jun to Dec 2023', cover: 'cover-impact' },
-  { slug: 'color-tokens', title: 'Expanding color tokens at Gojek', meta: 'Gojek, Oct 2022 to Nov 2023', cover: 'cover-tokens' },
+  { slug: 'design-systems-impact', title: 'Quantifying design systems impact', meta: 'Gojek, 7 months', cover: 'cover-impact' },
+  { slug: 'color-tokens', title: 'Expanding color tokens at Gojek', meta: 'Gojek, 14 months', cover: 'cover-tokens' },
   { slug: 'permission-patterns', title: 'Standardising system permission patterns', meta: 'Gojek, 2 months', cover: 'cover-permissions' },
   { slug: 'unified-accounts', title: 'Unifying Gojek and Tokopedia user accounts', meta: 'GoTo', cover: 'cover-accounts' },
   { slug: 'accessibility-menu', title: 'Accessibility menu for Gojek', meta: 'Gojek', cover: 'cover-a11y' },
