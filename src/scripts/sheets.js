@@ -6,6 +6,8 @@ const isSheet = (p) => SHEET.test(p);
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 const cache = new Map();
 const pg = document.querySelector('.pg');
+let note = null;          // screen reader note for links that open a new tab
+const kept = new Set();   // neighbouring viewer pictures loaded early
 
 function load(path) {
   if (!cache.has(path)) {
@@ -50,7 +52,6 @@ function hideBackground(on) {
 }
 
 // Outside links and the résumé open in a new tab, with a note for screen readers.
-let note = null;
 function markLinks(root) {
   if (!note) { note = document.createElement('span'); note.id = 'nt'; note.className = 'sr'; note.textContent = 'Opens in a new tab'; document.body.appendChild(note); }
   root.querySelectorAll('a[href]').forEach((a) => {
@@ -60,7 +61,6 @@ function markLinks(root) {
 }
 
 // Fetch the viewer's next and previous pictures early, so they show at once.
-const kept = new Set();
 function warmNeighbours(box) {
   ['data-next', 'data-prev'].forEach((k) => {
     const u = box.getAttribute(k);
