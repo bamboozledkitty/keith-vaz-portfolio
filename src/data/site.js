@@ -18,7 +18,7 @@ export const cases = [
   { slug: 'design-systems-impact', title: 'Quantifying design systems impact', meta: 'Gojek, 7 months', cover: 'cover-impact' },
   { slug: 'color-tokens', title: 'Expanding color tokens at Gojek', meta: 'Gojek, 14 months', cover: 'cover-tokens' },
   { slug: 'permission-patterns', title: 'Standardising system permission patterns', meta: 'Gojek, 2 months', cover: 'cover-permissions' },
-  { slug: 'unified-accounts', title: 'Unifying Gojek and Tokopedia user accounts', meta: 'GoTo', cover: 'cover-accounts' },
+  { slug: 'unified-accounts', title: 'Unifying Gojek and Tokopedia user accounts', meta: 'Gojek', cover: 'cover-accounts' },
   { slug: 'accessibility-menu', title: 'Accessibility menu for Gojek', meta: 'Gojek', cover: 'cover-a11y' },
   { slug: 'design-patterns', title: 'Introducing design patterns at Gojek', meta: 'Gojek, about 6 months', cover: 'cover-patterns' },
   { slug: 'color-grading-plugin', title: 'Accessible color grading with a Figma plugin', meta: 'Gojek', cover: 'cover-plugin' },
