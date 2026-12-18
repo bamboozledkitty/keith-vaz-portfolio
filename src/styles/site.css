@@ -227,3 +227,10 @@ div.l i{grid-row:2;grid-column:1 / -1}
 @media (min-width:1001px){
 .list .feat{grid-template-columns:minmax(0,620px) minmax(0,1fr);gap:40px;align-items:center}
 }
+
+/* Redrawn diagrams: on phones they keep a readable size and scroll sideways */
+.dsc img{display:block;width:100%;height:auto;border-radius:4px;background:#1E1A17}
+@media (max-width:700px){
+.dsc{overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;border-radius:4px;scrollbar-width:thin}
+.dsc img{width:640px;max-width:none}
+}

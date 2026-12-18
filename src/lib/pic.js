@@ -30,7 +30,8 @@ export function expandPictures(html) {
       cls,
       style,
       eager: isCover,
-      sizes: half ? '(max-width: 700px) calc(100vw - 40px), 340px' : '(max-width: 700px) calc(100vw - 40px), 696px',
+      // Redrawn diagrams keep 640px on phones and scroll sideways there
+      sizes: half ? '(max-width: 700px) calc(100vw - 40px), 340px' : name.startsWith('fig-') ? '(max-width: 700px) 640px, 696px' : '(max-width: 700px) calc(100vw - 40px), 696px',
     });
   });
 }

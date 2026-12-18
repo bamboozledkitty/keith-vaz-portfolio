@@ -189,44 +189,6 @@
    }
   ]
  },
- "color-grading-plugin-2": {
-  "w": 1600,
-  "h": 698,
-  "animated": false,
-  "key": "a2efe4cbbd86afef",
-  "files": [
-   {
-    "file": "color-grading-plugin-2-480.avif",
-    "w": 480,
-    "fmt": "avif"
-   },
-   {
-    "file": "color-grading-plugin-2-480.webp",
-    "w": 480,
-    "fmt": "webp"
-   },
-   {
-    "file": "color-grading-plugin-2-960.avif",
-    "w": 960,
-    "fmt": "avif"
-   },
-   {
-    "file": "color-grading-plugin-2-960.webp",
-    "w": 960,
-    "fmt": "webp"
-   },
-   {
-    "file": "color-grading-plugin-2-1600.avif",
-    "w": 1600,
-    "fmt": "avif"
-   },
-   {
-    "file": "color-grading-plugin-2-1600.webp",
-    "w": 1600,
-    "fmt": "webp"
-   }
-  ]
- },
  "cover-a11y": {
   "w": 2400,
   "h": 1260,
@@ -569,44 +531,6 @@
    }
   ]
  },
- "design-patterns-2": {
-  "w": 1600,
-  "h": 788,
-  "animated": false,
-  "key": "7319a61d8eb06852",
-  "files": [
-   {
-    "file": "design-patterns-2-480.avif",
-    "w": 480,
-    "fmt": "avif"
-   },
-   {
-    "file": "design-patterns-2-480.webp",
-    "w": 480,
-    "fmt": "webp"
-   },
-   {
-    "file": "design-patterns-2-960.avif",
-    "w": 960,
-    "fmt": "avif"
-   },
-   {
-    "file": "design-patterns-2-960.webp",
-    "w": 960,
-    "fmt": "webp"
-   },
-   {
-    "file": "design-patterns-2-1600.avif",
-    "w": 1600,
-    "fmt": "avif"
-   },
-   {
-    "file": "design-patterns-2-1600.webp",
-    "w": 1600,
-    "fmt": "webp"
-   }
-  ]
- },
  "design-patterns-3": {
   "w": 1600,
   "h": 747,
@@ -645,267 +569,419 @@
    }
   ]
  },
- "design-patterns-4": {
-  "w": 1600,
-  "h": 627,
+ "fig-accounts-journey": {
+  "w": 3200,
+  "h": 880,
   "animated": false,
-  "key": "320aac1e69264c98",
+  "key": "719bb7e9506798de",
   "files": [
    {
-    "file": "design-patterns-4-480.avif",
+    "file": "fig-accounts-journey-480.avif",
     "w": 480,
     "fmt": "avif"
    },
    {
-    "file": "design-patterns-4-480.webp",
+    "file": "fig-accounts-journey-480.webp",
     "w": 480,
     "fmt": "webp"
    },
    {
-    "file": "design-patterns-4-960.avif",
+    "file": "fig-accounts-journey-960.avif",
     "w": 960,
     "fmt": "avif"
    },
    {
-    "file": "design-patterns-4-960.webp",
+    "file": "fig-accounts-journey-960.webp",
     "w": 960,
     "fmt": "webp"
    },
    {
-    "file": "design-patterns-4-1600.avif",
+    "file": "fig-accounts-journey-1600.avif",
     "w": 1600,
     "fmt": "avif"
    },
    {
-    "file": "design-patterns-4-1600.webp",
+    "file": "fig-accounts-journey-1600.webp",
     "w": 1600,
     "fmt": "webp"
    }
   ]
  },
- "design-systems-impact-1": {
-  "w": 1600,
-  "h": 900,
+ "fig-impact-efficiency": {
+  "w": 3200,
+  "h": 1520,
   "animated": false,
-  "key": "d854e0019012be26",
+  "key": "1a9795e4fd179e67",
   "files": [
    {
-    "file": "design-systems-impact-1-480.avif",
+    "file": "fig-impact-efficiency-480.avif",
     "w": 480,
     "fmt": "avif"
    },
    {
-    "file": "design-systems-impact-1-480.webp",
+    "file": "fig-impact-efficiency-480.webp",
     "w": 480,
     "fmt": "webp"
    },
    {
-    "file": "design-systems-impact-1-960.avif",
+    "file": "fig-impact-efficiency-960.avif",
     "w": 960,
     "fmt": "avif"
    },
    {
-    "file": "design-systems-impact-1-960.webp",
+    "file": "fig-impact-efficiency-960.webp",
     "w": 960,
     "fmt": "webp"
    },
    {
-    "file": "design-systems-impact-1-1600.avif",
+    "file": "fig-impact-efficiency-1600.avif",
     "w": 1600,
     "fmt": "avif"
    },
    {
-    "file": "design-systems-impact-1-1600.webp",
+    "file": "fig-impact-efficiency-1600.webp",
     "w": 1600,
     "fmt": "webp"
    }
   ]
  },
- "design-systems-impact-2": {
-  "w": 1600,
-  "h": 900,
+ "fig-impact-hex-cost": {
+  "w": 3200,
+  "h": 2000,
   "animated": false,
-  "key": "1bfb8d1e628bbe12",
+  "key": "c8505f02743124c4",
   "files": [
    {
-    "file": "design-systems-impact-2-480.avif",
+    "file": "fig-impact-hex-cost-480.avif",
     "w": 480,
     "fmt": "avif"
    },
    {
-    "file": "design-systems-impact-2-480.webp",
+    "file": "fig-impact-hex-cost-480.webp",
     "w": 480,
     "fmt": "webp"
    },
    {
-    "file": "design-systems-impact-2-960.avif",
+    "file": "fig-impact-hex-cost-960.avif",
     "w": 960,
     "fmt": "avif"
    },
    {
-    "file": "design-systems-impact-2-960.webp",
+    "file": "fig-impact-hex-cost-960.webp",
     "w": 960,
     "fmt": "webp"
    },
    {
-    "file": "design-systems-impact-2-1600.avif",
+    "file": "fig-impact-hex-cost-1600.avif",
     "w": 1600,
     "fmt": "avif"
    },
    {
-    "file": "design-systems-impact-2-1600.webp",
+    "file": "fig-impact-hex-cost-1600.webp",
     "w": 1600,
     "fmt": "webp"
    }
   ]
  },
- "design-systems-impact-3": {
-  "w": 1600,
-  "h": 900,
+ "fig-impact-showing": {
+  "w": 3200,
+  "h": 1400,
   "animated": false,
-  "key": "b681f2a734bd954c",
+  "key": "21681efd5f5feb24",
   "files": [
    {
-    "file": "design-systems-impact-3-480.avif",
+    "file": "fig-impact-showing-480.avif",
     "w": 480,
     "fmt": "avif"
    },
    {
-    "file": "design-systems-impact-3-480.webp",
+    "file": "fig-impact-showing-480.webp",
     "w": 480,
     "fmt": "webp"
    },
    {
-    "file": "design-systems-impact-3-960.avif",
+    "file": "fig-impact-showing-960.avif",
     "w": 960,
     "fmt": "avif"
    },
    {
-    "file": "design-systems-impact-3-960.webp",
+    "file": "fig-impact-showing-960.webp",
     "w": 960,
     "fmt": "webp"
    },
    {
-    "file": "design-systems-impact-3-1600.avif",
+    "file": "fig-impact-showing-1600.avif",
     "w": 1600,
     "fmt": "avif"
    },
    {
-    "file": "design-systems-impact-3-1600.webp",
+    "file": "fig-impact-showing-1600.webp",
     "w": 1600,
     "fmt": "webp"
    }
   ]
  },
- "design-systems-impact-4": {
-  "w": 1600,
-  "h": 900,
+ "fig-impact-stakeholders": {
+  "w": 3200,
+  "h": 1640,
   "animated": false,
-  "key": "9182c9ab88071273",
+  "key": "5d2230fe88ea4b32",
   "files": [
    {
-    "file": "design-systems-impact-4-480.avif",
+    "file": "fig-impact-stakeholders-480.avif",
     "w": 480,
     "fmt": "avif"
    },
    {
-    "file": "design-systems-impact-4-480.webp",
+    "file": "fig-impact-stakeholders-480.webp",
     "w": 480,
     "fmt": "webp"
    },
    {
-    "file": "design-systems-impact-4-960.avif",
+    "file": "fig-impact-stakeholders-960.avif",
     "w": 960,
     "fmt": "avif"
    },
    {
-    "file": "design-systems-impact-4-960.webp",
+    "file": "fig-impact-stakeholders-960.webp",
     "w": 960,
     "fmt": "webp"
    },
    {
-    "file": "design-systems-impact-4-1600.avif",
+    "file": "fig-impact-stakeholders-1600.avif",
     "w": 1600,
     "fmt": "avif"
    },
    {
-    "file": "design-systems-impact-4-1600.webp",
+    "file": "fig-impact-stakeholders-1600.webp",
     "w": 1600,
     "fmt": "webp"
    }
   ]
  },
- "design-systems-impact-5": {
-  "w": 1600,
-  "h": 900,
+ "fig-impact-variant": {
+  "w": 3200,
+  "h": 2080,
   "animated": false,
-  "key": "75437a988609866a",
+  "key": "97a10d0f72eba6d3",
   "files": [
    {
-    "file": "design-systems-impact-5-480.avif",
+    "file": "fig-impact-variant-480.avif",
     "w": 480,
     "fmt": "avif"
    },
    {
-    "file": "design-systems-impact-5-480.webp",
+    "file": "fig-impact-variant-480.webp",
     "w": 480,
     "fmt": "webp"
    },
    {
-    "file": "design-systems-impact-5-960.avif",
+    "file": "fig-impact-variant-960.avif",
     "w": 960,
     "fmt": "avif"
    },
    {
-    "file": "design-systems-impact-5-960.webp",
+    "file": "fig-impact-variant-960.webp",
     "w": 960,
     "fmt": "webp"
    },
    {
-    "file": "design-systems-impact-5-1600.avif",
+    "file": "fig-impact-variant-1600.avif",
     "w": 1600,
     "fmt": "avif"
    },
    {
-    "file": "design-systems-impact-5-1600.webp",
+    "file": "fig-impact-variant-1600.webp",
     "w": 1600,
     "fmt": "webp"
    }
   ]
  },
- "permission-patterns-1": {
-  "w": 1600,
-  "h": 587,
+ "fig-patterns-doc": {
+  "w": 3200,
+  "h": 2048,
   "animated": false,
-  "key": "436cc743c65fbf25",
+  "key": "ea7dc8e4f2abcd03",
   "files": [
    {
-    "file": "permission-patterns-1-480.avif",
+    "file": "fig-patterns-doc-480.avif",
     "w": 480,
     "fmt": "avif"
    },
    {
-    "file": "permission-patterns-1-480.webp",
+    "file": "fig-patterns-doc-480.webp",
     "w": 480,
     "fmt": "webp"
    },
    {
-    "file": "permission-patterns-1-960.avif",
+    "file": "fig-patterns-doc-960.avif",
     "w": 960,
     "fmt": "avif"
    },
    {
-    "file": "permission-patterns-1-960.webp",
+    "file": "fig-patterns-doc-960.webp",
     "w": 960,
     "fmt": "webp"
    },
    {
-    "file": "permission-patterns-1-1600.avif",
+    "file": "fig-patterns-doc-1600.avif",
     "w": 1600,
     "fmt": "avif"
    },
    {
-    "file": "permission-patterns-1-1600.webp",
+    "file": "fig-patterns-doc-1600.webp",
+    "w": 1600,
+    "fmt": "webp"
+   }
+  ]
+ },
+ "fig-patterns-list": {
+  "w": 3200,
+  "h": 1892,
+  "animated": false,
+  "key": "6b317d8f30039c01",
+  "files": [
+   {
+    "file": "fig-patterns-list-480.avif",
+    "w": 480,
+    "fmt": "avif"
+   },
+   {
+    "file": "fig-patterns-list-480.webp",
+    "w": 480,
+    "fmt": "webp"
+   },
+   {
+    "file": "fig-patterns-list-960.avif",
+    "w": 960,
+    "fmt": "avif"
+   },
+   {
+    "file": "fig-patterns-list-960.webp",
+    "w": 960,
+    "fmt": "webp"
+   },
+   {
+    "file": "fig-patterns-list-1600.avif",
+    "w": 1600,
+    "fmt": "avif"
+   },
+   {
+    "file": "fig-patterns-list-1600.webp",
+    "w": 1600,
+    "fmt": "webp"
+   }
+  ]
+ },
+ "fig-permissions-android": {
+  "w": 3200,
+  "h": 2360,
+  "animated": false,
+  "key": "632ed64525f676d3",
+  "files": [
+   {
+    "file": "fig-permissions-android-480.avif",
+    "w": 480,
+    "fmt": "avif"
+   },
+   {
+    "file": "fig-permissions-android-480.webp",
+    "w": 480,
+    "fmt": "webp"
+   },
+   {
+    "file": "fig-permissions-android-960.avif",
+    "w": 960,
+    "fmt": "avif"
+   },
+   {
+    "file": "fig-permissions-android-960.webp",
+    "w": 960,
+    "fmt": "webp"
+   },
+   {
+    "file": "fig-permissions-android-1600.avif",
+    "w": 1600,
+    "fmt": "avif"
+   },
+   {
+    "file": "fig-permissions-android-1600.webp",
+    "w": 1600,
+    "fmt": "webp"
+   }
+  ]
+ },
+ "fig-permissions-ios": {
+  "w": 3200,
+  "h": 2360,
+  "animated": false,
+  "key": "66e37fc8abac6cf1",
+  "files": [
+   {
+    "file": "fig-permissions-ios-480.avif",
+    "w": 480,
+    "fmt": "avif"
+   },
+   {
+    "file": "fig-permissions-ios-480.webp",
+    "w": 480,
+    "fmt": "webp"
+   },
+   {
+    "file": "fig-permissions-ios-960.avif",
+    "w": 960,
+    "fmt": "avif"
+   },
+   {
+    "file": "fig-permissions-ios-960.webp",
+    "w": 960,
+    "fmt": "webp"
+   },
+   {
+    "file": "fig-permissions-ios-1600.avif",
+    "w": 1600,
+    "fmt": "avif"
+   },
+   {
+    "file": "fig-permissions-ios-1600.webp",
+    "w": 1600,
+    "fmt": "webp"
+   }
+  ]
+ },
+ "fig-plugin-milestones": {
+  "w": 3200,
+  "h": 2868,
+  "animated": false,
+  "key": "968732c04c3a5b2c",
+  "files": [
+   {
+    "file": "fig-plugin-milestones-480.avif",
+    "w": 480,
+    "fmt": "avif"
+   },
+   {
+    "file": "fig-plugin-milestones-480.webp",
+    "w": 480,
+    "fmt": "webp"
+   },
+   {
+    "file": "fig-plugin-milestones-960.avif",
+    "w": 960,
+    "fmt": "avif"
+   },
+   {
+    "file": "fig-plugin-milestones-960.webp",
+    "w": 960,
+    "fmt": "webp"
+   },
+   {
+    "file": "fig-plugin-milestones-1600.avif",
+    "w": 1600,
+    "fmt": "avif"
+   },
+   {
+    "file": "fig-plugin-milestones-1600.webp",
     "w": 1600,
     "fmt": "webp"
    }
@@ -1248,44 +1324,6 @@
    },
    {
     "file": "unified-accounts-14-1600.webp",
-    "w": 1600,
-    "fmt": "webp"
-   }
-  ]
- },
- "unified-accounts-2": {
-  "w": 1600,
-  "h": 540,
-  "animated": false,
-  "key": "3b27e58490c27cc1",
-  "files": [
-   {
-    "file": "unified-accounts-2-480.avif",
-    "w": 480,
-    "fmt": "avif"
-   },
-   {
-    "file": "unified-accounts-2-480.webp",
-    "w": 480,
-    "fmt": "webp"
-   },
-   {
-    "file": "unified-accounts-2-960.avif",
-    "w": 960,
-    "fmt": "avif"
-   },
-   {
-    "file": "unified-accounts-2-960.webp",
-    "w": 960,
-    "fmt": "webp"
-   },
-   {
-    "file": "unified-accounts-2-1600.avif",
-    "w": 1600,
-    "fmt": "avif"
-   },
-   {
-    "file": "unified-accounts-2-1600.webp",
     "w": 1600,
     "fmt": "webp"
    }
