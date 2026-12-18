@@ -20,7 +20,7 @@ for (const file of fs.readdirSync(SRC).sort()) {
   const animated = (meta.pages || 1) > 1;
   const w = meta.width, h = meta.pageHeight || meta.height;
   const key = crypto.createHash('sha1').update(fs.readFileSync(src)).digest('hex').slice(0, 16);
-  if (old[name] && old[name].key === key && old[name].files.every(f => fs.existsSync(path.join(OUT, f.file)))) { man[name] = old[name]; continue; }
+  if (old[name] && old[name].hash === key && old[name].files.every(f => fs.existsSync(path.join(OUT, f.file)))) { man[name] = old[name]; continue; }
   const files = [];
   if (animated) {
     // Animated pictures are prepared by hand (ffmpeg) and copied as they are.
@@ -39,7 +39,7 @@ for (const file of fs.readdirSync(SRC).sort()) {
       }
     }
   }
-  man[name] = { w, h, animated, key, files };
+  man[name] = { w, h, animated, hash: key, files };
   fs.writeFileSync(MAN, JSON.stringify({ ...old, ...man }, null, 1));
   console.log('made', name);
 }
