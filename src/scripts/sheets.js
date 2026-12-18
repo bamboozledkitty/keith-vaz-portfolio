@@ -232,10 +232,19 @@ document.addEventListener('click', (e) => {
   history.replaceState(history.state, '', a.getAttribute('href'));
 });
 
+const phone = matchMedia('(max-width: 700px)');
+// Phone: once the write-up is scrolled, the sheet docks to the top of the screen.
+document.addEventListener('scroll', (e) => {
+  const el = e.target;
+  if (!el.classList || !el.classList.contains('rs')) return;
+  if (!phone.matches) { el.classList.remove('dock'); return; }
+  if (el.scrollTop > 24) el.classList.add('dock');
+  else if (el.scrollTop <= 0) el.classList.remove('dock');
+}, { capture: true, passive: true });
+
 // Touch: swipe the viewer's picture sideways for the next one,
 // and pull the write-up sheet down by its top bar to close it on a phone.
 let touch = null;
-const phone = matchMedia('(max-width: 700px)');
 document.addEventListener('touchstart', (e) => {
   const box = panel || standalone;
   if (!box || e.touches.length !== 1) { touch = null; return; }
