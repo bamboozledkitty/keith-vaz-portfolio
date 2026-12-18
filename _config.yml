@@ -1,0 +1,14 @@
+# GitHub's older branch publisher still runs on every push. The real site is
+# built and published by .github/workflows/deploy.yml; this keeps the older
+# publisher from reading the source files, so it only carries the domain (CNAME).
+exclude:
+  - src
+  - src-assets
+  - scripts
+  - public
+  - node_modules
+  - README.md
+  - package.json
+  - package-lock.json
+  - astro.config.mjs
+  - wrangler.jsonc
