@@ -34,7 +34,7 @@ export const writing = [
   { t: 'The ‘AI assistant dream’ we are still far from…', where: 'Medium', href: 'https://keithvaz.medium.com/the-ai-assistant-dream-we-are-still-far-from-ed94ba0d1e4e' },
   { t: 'Reimagining Governance: The Potential of a Kanban Board System', where: 'Medium', href: 'https://keithvaz.medium.com/reimagining-governance-the-potential-of-a-kanban-board-system-e64c6b622ffb' },
   { t: 'Do Founder-Led Nations & Organizations Outperform the Rest?', where: 'Medium', href: 'https://keithvaz.medium.com/the-founders-dilemma-why-visionary-leaders-are-vital-for-nations-and-corporations-fb381c883484' },
-  { t: 'If you can’t change the app-store, make one', where: 'Medium', href: 'https://keithvaz.medium.com/if-you-cant-change-the-app-store-make-one-c01ccf50619c' },
+  { t: 'App Store Anarchy: A User’s Perspective', where: 'Medium', href: 'https://keithvaz.medium.com/if-you-cant-change-the-app-store-make-one-c01ccf50619c' },
   { t: 'Why People Avoid Taxes', where: 'Perplexity', href: 'https://www.perplexity.ai/page/Why-People-Avoid-rEW0J0jOSJWFewGwjpUY1g' },
 ];
 export const writingLede = 'Ten essays and thought experiments';
