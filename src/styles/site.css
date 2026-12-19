@@ -280,7 +280,8 @@ div.l i{grid-row:2;grid-column:1 / -1}
 @media (max-width:700px){.cat-404{width:80px;height:43px}}
 
 /* The live line cat */
-.kitty{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5;overflow:visible;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;color:#E4E0DB;mix-blend-mode:difference;visibility:hidden}
+.kitty{position:absolute;left:0;top:0;pointer-events:none;z-index:5;overflow:hidden;fill:none;stroke:#1B1F1D;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;visibility:hidden}
+.kitty .kh{stroke:#fff;stroke-width:3.5}
 .kitty .kz{stroke-width:1.2}
 .ft .kt{flex-basis:100%;margin:0;padding:0;border:0;background:none;font:inherit;font-size:15px;line-height:24px;color:#5C6460;text-align:left;text-decoration:underline;text-underline-offset:4px;cursor:pointer;justify-self:start;width:max-content}
 .ft .kt:hover{color:#8C4A26}

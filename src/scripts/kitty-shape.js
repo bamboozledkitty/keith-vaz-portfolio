@@ -31,7 +31,7 @@ const HEAD = [[0, 2.2], [1.2, 3.9], [3.5, 5.3], [7, 5.8], [9.5, 5.2], [11.2, 4.1
 const bump = (d, c, sig) => Math.exp(-((d - c) * (d - c)) / (2 * sig * sig));
 
 // Builds the outline. Returns a flat array [x0,y0,x1,y1,...] in page pixels.
-export function shape(p, x, y, heading, s = 1) {
+export function shape(p, x, y, heading, s = 1, atNeck = false) {
   const head = 12 * p.headLen;
   const seg = 3.5 * p.bodyLen;
   const body = seg * N_BODY;
@@ -45,7 +45,7 @@ export function shape(p, x, y, heading, s = 1) {
   let tx = cx, ty = cy, ta = a;
   for (let k = 0; k < N_TAIL; k++) { ta += p.tail[k]; tx += 5 * p.tailLen * Math.cos(ta); ty += 5 * p.tailLen * Math.sin(ta); tailPts.push([tx, ty]); }
   // centre the cat on its middle
-  const mid = pts[1 + Math.round(N_BODY / 2)];
+  const mid = atNeck ? [0, 0] : pts[1 + Math.round(N_BODY / 2)];
   const ox = -mid[0], oy = -mid[1];
   // dense, smoothed centre line by distance d from the nose
   const STEP = 0.9;
