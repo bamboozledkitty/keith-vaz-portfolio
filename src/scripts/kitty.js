@@ -93,28 +93,30 @@ function room(u, h = 80) {
   const a = Math.min(X, x1), b = Math.max(X, x1); return !things().some((r) => r[2] > a && r[0] < b && r[3] > Y - h * K && r[1] < Y - 1);
 }
 // the toys come round in a shuffled cycle: each one gets its turn before any comes back, even from page to page
-let bag = [], NEXT = '', queued = ''; try { bag = JSON.parse(sessionStorage.getItem(KEY + '-toys')) || []; } catch (e) {}
+let bag = [], recent = [], NEXT = '', queued = '', carried = ''; try { bag = JSON.parse(sessionStorage.getItem(KEY + '-toys')) || []; } catch (e) {}
 const STALKS = new Set(['pounce', 'mouse', 'laser', 'paper', 'ladybird']);
 // how high each toy, or the jump it causes, can reach. Between two lines of text it only plays the ones that fit
 const TALL = { balloon: 150, feather: 116, cursor: 116, plane: 116, leaf: 116, fly: 116, butterfly: 116, firefly: 104, mug: 104, blocks: 104, toggle: 104, jack: 104, toaster: 104, bubbles: 100, bee: 100 };
 const fits = (n) => !!TOYS[n] && room(n === 'bake' ? 94 : STALKS.has(n) ? 104 : 86, TALL[n]);
 function nextToy() {
   if (!room(86)) return '';
-  const next = (n) => n !== last && fits(n), hit = bag.find(next); if (hit) return hit;
-  bag = Object.keys(TOYS).filter((n) => n !== 'roll'); for (let i = bag.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [bag[i], bag[j]] = [bag[j], bag[i]]; }
+  const next = (n) => !recent.includes(n) && fits(n), hit = bag.find(next); if (hit) return hit;
+  // nothing left that fits here: the ones still waiting keep their place, and the rest go round again behind them
+  const more = Object.keys(TOYS).filter((n) => n !== 'roll' && !bag.includes(n)); for (let i = more.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [more[i], more[j]] = [more[j], more[i]]; }
+  bag = bag.filter((n) => n !== 'roll').concat(more);
   return bag.find(next) || '';
 }
 function nextAct() {
   if (awake > 55 && last !== 'sleep') return begin('sleep');
   const front = pitch > .15, q = queued; queued = '';
-  if (q && fits(q)) return begin(q); // it caught up with the thing, so it plays some more
+  if (q && fits(q)) { carried = q; return begin(q); } // it caught up with the thing, so it plays some more
   const all = [['sit', 2], ['groom', front ? 0 : 2.5], ['stretch', front ? 0 : 1], ['toy', TOYS[last] ? 4 : 9], ['cross', clock > nextCross ? 2.5 : 0], ['stroll', narrow ? .5 : 1.2]]
     .filter(([n, w]) => w && n !== last && (n !== 'toy' || (NEXT = nextToy())));
   let k = Math.random() * all.reduce((a, o) => a + o[1], 0), name = 'sit';
   for (const o of all) { k -= o[1]; if (k <= 0) { name = o[0]; break; } }
   if (name === 'cross') { if (!cross()) begin('sit'); return; }
   if (name === 'stroll') return settle(true);
-  if (name === 'toy') { name = NEXT; bag.splice(bag.indexOf(name), 1); try { sessionStorage.setItem(KEY + '-toys', JSON.stringify(bag)); } catch (e) {} }
+  if (name === 'toy') { name = NEXT; bag.splice(bag.indexOf(name), 1); recent = [...recent, name].slice(-5); carried = ''; try { sessionStorage.setItem(KEY + '-toys', JSON.stringify(bag)); } catch (e) {} }
   begin(name);
 }
 function stepRest(dt) {
@@ -128,8 +130,8 @@ function stepRest(dt) {
   if (act.name === 'pant') { cat.pant = Math.min(.45 + .55 * tired, cat.pant + dt * 4); if (act.t > 1.3 && cat.name !== 'sit') cat.do('sit'); if (act.t > act.dur) { tired = 0; begin('sit'); } return; }
   cat.pant = Math.max(0, cat.pant - dt * .5);
   if (toy) { toy.step(cat, dt); if (toy.move) X += Math.cos(cat.yaw) * toy.move * K;
-    if (toy.chase) { const p = toy.chase, low = toy.low; toy.chase = null; if (cross(p, low ? act.name : '')) return; if (toy.miss) toy.miss(); } // it got away: after it, if there is a clear path
-    if (toy.end) act.t = act.dur + 1; } else if (cat.name !== act.name) cat.do(act.name);
+    if (toy.chase) { const p = toy.chase, low = toy.low; toy.chase = null; if (cross(p, low && act.name !== carried ? act.name : '')) return; if (toy.miss) toy.miss(); } // it got away: after it, if there is a clear path
+    if (toy.end) act.t = act.dur + 1; } else if (cat.name !== act.name) cat.do(DUR[act.name] ? act.name : 'sit');
   if (act.t > act.dur) nextAct();
 }
 
@@ -214,7 +216,7 @@ function step(dt) {
   // left behind: it keeps running. Once you stop, it comes in from the edge it would have reached
   const seen = onScreen(); lost = seen ? 0 : lost + dt;
   if (!seen && lost > .25) {
-    if (!toy || mode !== 'go') toy = null;
+    if (mode === 'rest' && toy) begin('sit'); // whatever it was playing with stays behind
     if (quiet > .45) {
       const up = Y < sy; side = X > vw / 2 ? 'R' : 'L'; X = midX(); const edge = up ? sy - 45 * K : sy + vh + 84 * K;
       // how far behind it was left decides it: a little out of sight and it jogs back, a long way and it runs in out of breath

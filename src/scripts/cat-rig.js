@@ -218,11 +218,17 @@ export class Cat {
     // the far legs: only where enough of one shows behind the near side, and then with a whole outline, never a stray tick
     const far = LIMBS.filter(away).map((n) => L[n]);
     if (far.length) {
-      const c = spare, T = x.getTransform(), e = 1.1, ring = (r, op) => { x.globalCompositeOperation = op; for (let i = 0; i < 12; i++) x.drawImage(c.canvas, r * T.a * Math.cos(i * .5236), r * T.a * Math.sin(i * .5236)); };
+      const c = spare, T = x.getTransform(), e = 1.1, r = (e + w + 1.2) * T.a, [m, o] = pads(c.canvas.width, c.canvas.height);
       c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, c.canvas.width, c.canvas.height); c.setTransform(T); c.fillStyle = c.strokeStyle = ink;
       fill(c, far, -e); fill(c, solid, e, 1); headCut(c, H, e * 2);
       c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'destination-in'; for (let i = 0; i < 5; i++) c.drawImage(c.canvas, 0, 0); // drop anything half-faded
-      x.save(); x.setTransform(1, 0, 0, 1, 0, 0); ring(e + w, 'source-over'); ring(e, 'destination-out'); x.drawImage(c.canvas, 0, 0); x.restore(); x.globalCompositeOperation = 'source-over';
+      // what shows, grown a little, is where the leg's own outline may be seen. The line itself is always drawn whole, so it stays clean however little of it shows
+      let from = c, to = m, grown = 0; // each step is small enough next to the last that the shape stays solid
+      for (let q = 1; grown < r; q *= 2) { const g = Math.min(q, r - grown); to.globalCompositeOperation = 'copy'; to.drawImage(from.canvas, 0, 0); to.globalCompositeOperation = 'source-over'; for (let i = 0; i < 8; i++) to.drawImage(from.canvas, g * Math.cos(i * .7854), g * Math.sin(i * .7854)); grown += g; from = to; to = from === m ? c : m; }
+      if (from !== m) { m.globalCompositeOperation = 'copy'; m.drawImage(from.canvas, 0, 0); }
+      o.globalCompositeOperation = 'source-over'; o.clearRect(0, 0, o.canvas.width, o.canvas.height); o.setTransform(T); o.fillStyle = ink; fill(o, far, w); fill(o, far, 0, 1);
+      o.setTransform(1, 0, 0, 1, 0, 0); o.globalCompositeOperation = 'destination-in'; o.drawImage(m.canvas, 0, 0);
+      x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-over'; x.drawImage(o.canvas, 0, 0); x.restore();
     }
     if (tailOver < 1) line(tail, w);
     // a gap too small to read as a gap (a paw by the chin, the belly meeting a leg) is closed, so it never shows as a stray mark
@@ -231,6 +237,7 @@ export class Cat {
       const shrink = (to, r) => { to.globalCompositeOperation = 'copy'; to.drawImage(c.canvas, 0, 0); to.globalCompositeOperation = 'destination-in'; for (let i = 0; i < 28; i++) to.drawImage(c.canvas, r * T.a * Math.cos(i * .2244), r * T.a * Math.sin(i * .2244)); };
       c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, W, D); c.setTransform(T); c.fillStyle = c.strokeStyle = ink;
       fill(c, solid, e); c.beginPath(); blob(c, H.skull, e); c.fill();
+      c.setTransform(1, 0, 0, 1, 0, 0); for (let i = 0; i < 3; i++) c.drawImage(c.canvas, 0, 0); // a gap that has all but closed counts as closed
       shrink(m, e); shrink(o, e - w);
       x.fillStyle = x.strokeStyle = ink; fill(x, solid, w); headInk(x, H, w);
       x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(o.canvas, 0, 0); x.globalCompositeOperation = 'destination-out'; x.drawImage(m.canvas, 0, 0); x.restore();
