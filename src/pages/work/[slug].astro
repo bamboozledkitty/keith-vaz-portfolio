@@ -19,6 +19,7 @@ const lede = (raw.match(/<p class="sl">([\s\S]*?)<\/p>/) || raw.match(/<p>([\s\S
 const plain = lede.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').trim();
 // Short ledes go in whole; long ones are cut at a word and marked
 const description = plain.length <= 200 ? plain : plain.slice(0, 200).replace(/\s+\S*$/, '') + '…';
+import Cat from '../../components/Cat.astro';
 ---
 <Base title={c.title} description={description} og={`/og/${c.slug}.jpg`} sheet="case" bodyClass="sheet-open">
 <div class="pg" data-base="/work/" data-base-title="Work · Keith Vaz">
@@ -30,7 +31,7 @@ const description = plain.length <= 200 ? plain : plain.slice(0, 200).replace(/\
 <article set:html={body} />
 <nav class="snx" aria-label="More write-ups">
 {prev ? <a href={`/work/${prev.slug}/`}><span>Previous</span>{prev.title}</a> : <span></span>}
-{next ? <a class="r" href={`/work/${next.slug}/`}><span>Next</span>{next.title}</a> : <a class="r" href="/work/"><span>Next</span>Back to all work</a>}
+<div class="nxw"><Cat name="cat-writeup-end" cls="cat-end" />{next ? <a class="r" href={`/work/${next.slug}/`}><span>Next</span>{next.title}</a> : <a class="r" href="/work/"><span>Next</span>Back to all work</a>}</div>
 </nav>
 </div>
 </aside>

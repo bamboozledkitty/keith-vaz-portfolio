@@ -1,0 +1,10 @@
+---
+// Decorative line-drawn cat. Inline so it takes the text colour.
+import fs from 'node:fs';
+import path from 'node:path';
+const { name, cls = '' } = Astro.props;
+const file = path.join(process.cwd(), 'src/assets/cats', `${name}.svg`);
+let svg = fs.readFileSync(file, 'utf8').trim();
+svg = svg.replace(/^<svg /, `<svg class="cat ${cls}" `).replace(/ width="[\d.]+" height="[\d.]+"/, '');
+---
+<Fragment set:html={svg} />
