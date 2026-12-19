@@ -1,31 +1,74 @@
 // The cat seen from the side, as one open line, for its entrance; plus the little bird.
 // Points come back as a flat array [x0,y0,x1,y1,...] in page pixels.
 
-// Side view, facing +x, in the same units as the top-down cat (about 75 long).
-// Starts at the tail tip and runs over the back, round the head, then along the
-// underside with two legs, so it lines up with the top-down outline for the morph.
-export function sideShape(gait, nx, ny, face, s, stand = 0) {
-  const sw = 3.6 * (1 - stand);
-  const f = sw * Math.sin(gait), h = sw * Math.sin(gait + Math.PI);
-  const bob = 0.5 * (1 - stand) * Math.sin(gait * 2);
-  const P = [
-    [-46, -27], [-45, -21], [-42, -15], [-37, -11], [-31, -9.5],             // tail, curling up
-    [-27, -11.5], [-18, -13], [-8, -13.2], [2, -12.8], [11, -12.4],         // back
-    [15.5, -14], [18, -18], [19.2, -20], [20.4, -26.2], [23.4, -21.6],      // head, first ear
-    [26, -26.8], [27.2, -20.4], [29.6, -17.4], [31.6, -13.8], [30.3, -11.2], // second ear, nose
-    [27.4, -9.6], [22.5, -8.2], [20.5, -5],                                  // chin, chest
-    [20 + f, 8.8], [16.6 + f, 8.8], [15.6, -2.4],                            // front leg
-    [8, -3], [-4, -3.4], [-13.5, -3.4],                                      // belly
-    [-15.5 + h, 8.8], [-19 + h, 8.8], [-23, -3.2], [-27.5, -6], [-30, -8.4], // hind leg, rump
-  ];
-  // neck sits at about (17, -10); the head bobs a touch while walking
+// Side view, facing +x, from the approved design (canvas board DL5): tail up behind, a long level
+// back, a round head with upright ears, and four legs with proper paws. Ground is at y = 40.
+// The line starts at the tail tip and runs over the back, round the head, then along the underside
+// and down and up each leg, so it lines up with the top-down outline for the morph.
+const G = 40, NECK = [48.5, 24];
+function head(ox, oy, rot) {
+  const pts = [[0, 0], [0.1, -2.6], [1.4, -4.6], [2.4, -8.9, 1], [4.6, -6], [6.6, -8.7, 1], [7.6, -5.1],
+    [9.2, -3.7], [10.3, -1.5, 1], [9.9, 0.2], [8.2, 1.6], [5.4, 2.4], [3, 3.8]];
+  const c = Math.cos(rot), si = Math.sin(rot);
+  return pts.map(([x, y, k]) => [ox + x * c - y * si, oy + x * si + y * c, k]);
+}
+function paw(xf, xb, lift) {
+  const y = G - lift;
+  return [[xf, y - 1.4], [xf - 0.3, y - 0.3], [xf - 1.2, y], [(xf + xb) / 2 - 0.4, y], [xb + 0.2, y - 0.2], [xb, y - 1]];
+}
+// one leg: points down the front, the paw, points up the back; the lower points move with the paw
+function legLine(pre, xf, xb, post, dx, lift) {
+  const wpre = pre.length === 3 ? [0, 0.45, 0.85] : [0, 0.6];
+  const wpost = post.length >= 3 ? [0.85, 0.45, 0] : [0.6, 0];
+  const out = pre.map(([x, y], i) => [x + dx * wpre[i], y - lift * wpre[i]]);
+  out.push(...paw(xf + dx, xb + dx, lift));
+  post.forEach(([x, y], i) => { const w = wpost[i] ?? 0; out.push([x + dx * w, y - lift * w]); });
+  return out;
+}
+// Catmull-Rom through the points, kept sharp at the points marked as corners
+function smooth(spec, n = 5) {
+  const runs = []; let cur = [];
+  for (const p of spec) { cur.push([p[0], p[1]]); if (p[2]) { runs.push(cur); cur = [[p[0], p[1]]]; } }
+  if (cur.length > 1) runs.push(cur);
   const out = [];
-  for (const [px, py] of P) {
-    const yy = py + (px > 12 ? bob : 0);
-    out.push(nx + (px - 17) * face * s, ny + (yy + 10) * s);
+  for (const r of runs) {
+    if (r.length < 3) { (out.length ? r.slice(1) : r).forEach((q) => out.push(q)); continue; }
+    const P = [r[0], ...r, r[r.length - 1]], seg = [];
+    for (let i = 1; i < P.length - 2; i++) {
+      const [p0, p1, p2, p3] = [P[i - 1], P[i], P[i + 1], P[i + 2]];
+      for (let k = 0; k < n; k++) {
+        const t = k / n, t2 = t * t, t3 = t2 * t;
+        seg.push([0, 1].map((j) => 0.5 * (2 * p1[j] + (-p0[j] + p2[j]) * t + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * t2 + (-p0[j] + 3 * p1[j] - 3 * p2[j] + p3[j]) * t3)));
+      }
+    }
+    seg.push(r[r.length - 1]);
+    (out.length ? seg.slice(1) : seg).forEach((q) => out.push(q));
   }
   return out;
 }
+export function sideShape(gait, nx, ny, face, s, stand = 0) {
+  const go = 1 - stand, A = 5.5 * go;
+  const sw = (ph) => A * Math.sin(ph);
+  const up = (ph) => 2.4 * go * Math.pow(Math.max(0, Math.cos(ph)), 1.5);
+  const g1 = gait, g2 = gait + Math.PI; // diagonal pairs: near front with far hind, far front with near hind
+  const bob = 0.5 * go * Math.sin(gait * 2), sway = 0.9 * Math.sin(gait * 0.5);
+  const tail = [[4, 6], [3.4, 11], [4.8, 17.4], [8.8, 21.8], [14.2, 23.8]].map(([x, y]) => [x + sway * (1 - y / 24), y]);
+  const back = [[19.8, 23], [25.6, 22.3], [33, 22.6], [41, 22.8], [46.2, 22.1], [49, 20.8]];
+  const hd = head(49.2, 19 + bob, -0.03 * go * Math.sin(gait));
+  const chest = [[52.8, 23 + bob * 0.6], [54.6, 25.4], [55, 28.4]];
+  const nf = legLine([[54.8, 31.6], [54.9, 35.4]], 55.4, 52, [[52, 35.2], [51.8, 31.8]], sw(g1), up(g1)).concat([[51, 30.4]]);
+  const ff = legLine([[50.4, 31.6], [50.2, 35.2]], 50.4, 47, [[47, 35], [47.2, 31.8]], sw(g2), up(g2));
+  const belly = [[44, 31.8], [38, 31.5], [32.8, 30.4], [30, 29.2]];
+  const fh = legLine([[28.6, 30.2], [28.8, 33.4], [28.2, 36.6]], 28.6, 25.2, [[25, 36.4], [24.8, 33.2], [25, 31]], sw(g1), up(g1));
+  const nh = legLine([[24.4, 30.6], [24.6, 33.2], [23.2, 36.4]], 23.2, 19.8, [[19.4, 37.2], [18.8, 34.4], [16.6, 31.6]], sw(g2), up(g2))
+    .concat([[14.8, 28.4], [14.6, 25.6]]);
+  const pts = smooth([...tail, ...back, ...hd, ...chest, ...nf, ...ff, ...belly, ...fh, ...nh]);
+  const out = [];
+  for (const [px, py] of pts) out.push(nx + (px - NECK[0]) * face * s, ny + (py - NECK[1]) * s);
+  return out;
+}
+// how far the side view reaches behind and ahead of its neck, and below it (design units)
+export const SIDE_BACK = 46, SIDE_AHEAD = 12, SIDE_DOWN = 16;
 
 // Resample an open polyline to n points evenly along its length, so two shapes can morph.
 export function resample(a, n) {

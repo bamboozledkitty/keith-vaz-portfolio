@@ -2,9 +2,9 @@
 // side now and then, and when you stop to read it does cat things nearby. Decorative only:
 // it never takes clicks or taps, and it is drawn in two small boxes that scroll with the page,
 // so it never lags behind the page on phones.
-import { shape, toPath, basePose, N_BODY, N_TAIL } from './kitty-shape.js';
+import { shape, toPath, basePose, sleepShape, N_BODY, N_TAIL, SEG_LEN, TAIL_SEG } from './kitty-shape.js';
 import { BEHAVIOURS, IDLE, walk, blend } from './kitty-poses.js';
-import { sideShape, resample, birdShape } from './kitty-side.js';
+import { sideShape, resample, birdShape, SIDE_BACK } from './kitty-side.js';
 
 const KEY = 'kitty';
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -23,7 +23,10 @@ function box(cls) {
 const catSvg = box('kc'), birdSvg = box('kb');
 // a pale halo under the line keeps it visible when a browser forces dark mode
 const halo = document.createElementNS(NS, 'path'), path = document.createElementNS(NS, 'path');
-halo.classList.add('kh'); catSvg.appendChild(halo); catSvg.appendChild(path);
+const g1 = document.createElementNS(NS, 'g'), g2 = document.createElementNS(NS, 'g');
+const halo2 = document.createElementNS(NS, 'path'), path2 = document.createElementNS(NS, 'path');
+halo.classList.add('kh'); halo2.classList.add('kh');
+g1.append(halo, path); g2.append(halo2, path2); catSvg.append(g1, g2);
 const zs = [0, 1, 2].map(() => { const z = document.createElementNS(NS, 'path'); z.classList.add('kz'); catSvg.appendChild(z); return z; });
 const birdHalo = document.createElementNS(NS, 'path'), birdPath = document.createElementNS(NS, 'path');
 birdHalo.classList.add('kh'); birdSvg.appendChild(birdHalo); birdSvg.appendChild(birdPath);
@@ -42,8 +45,8 @@ function measure() {
   M.L = { l: 0, r: colL }; M.R = { l: colR, r: vw };
   const mw = Math.min(colL, vw - colR);
   narrow = mw < 64;
-  // about 15px wide walking, about 30px across curled up
-  s = narrow ? Math.max(0.42, Math.min(0.62, (mw - 4) / 30)) : 1;
+  // phones: small enough to turn round in the thin margin (about 10px across walking); desktop draws it 1.5x
+  s = narrow ? Math.max(0.5, Math.min(0.66, (mw - 4) / 24)) : 1.5;
   BOX = Math.ceil(240 * s); BB = narrow ? 40 : 64;
   catSvg.setAttribute('width', BOX); catSvg.setAttribute('height', BOX);
   birdSvg.setAttribute('width', BB); birdSvg.setAttribute('height', BB);
@@ -67,7 +70,7 @@ let nx = 0, ny = 0, heading = Math.PI / 2; // the neck, and which way the head p
 let trail = [[0, 0]];                        // where the neck has been, newest first: the body follows it
 let side = 'R', free = false;                // which margin; free = allowed outside it (crossing, entering)
 let mode = 'enter', modeT = 0, clock = 0, lastScrollT = -10, lastSy = 0, svF = 0;
-let curlK = 1, gentle = 0, pose = basePose(), gait = 0, moving = 0, speed = 0, pushed = 0, fitK = 1, hiddenNow = false, hidCheck = 0, lastOp = '', lastVis = 'unset', turnSign = 0, dirSign = 1, dirT = 0, tuck = 0;
+let runK = 0, sleepK = 0, idleK = 1, curlK = 1, gentle = 0, pose = basePose(), gait = 0, moving = 0, speed = 0, pushed = 0, fitK = 1, hiddenNow = false, hidCheck = 0, lastOp = '', lastVis = 'unset', turnSign = 0, dirSign = 1, dirT = 0, tuck = 0;
 let behaviour = 'sit', bT = 0, bDur = 2, bR = newR(), lastB = '', idleTime = 0, queue = [];
 let task = null;                             // a walk: {pts:[[x,y]...], speed, then, cross}
 let shown = 0, jump = 0, zT = 0, zIdx = 0, wander = Math.random() * 10, nextCross = 0;
@@ -83,13 +86,13 @@ const edge = () => 8 * s + 4;
 function clampY(y) { const sy = scrollPos(); return Math.min(Math.max(y, sy + edge() + 40 * s), sy + vh - edge() - 40 * s); }
 
 // ---- the body follows the neck's path
-const SEG = () => 3.5 * s * pose.bodyLen;
+const SEG = () => SEG_LEN * s * pose.bodyLen;
 function seedTrail() {
   // rebuild the path from the body as it is drawn now
   trail = [[nx, ny]];
   let a = heading + Math.PI, x = nx, y = ny;
   for (let k = 0; k < N_BODY; k++) { a += pose.bend[k] || 0; x += SEG() * Math.cos(a); y += SEG() * Math.sin(a); trail.push([x, y]); }
-  for (let k = 0; k < N_TAIL + 1; k++) { a += pose.tail[Math.min(k, N_TAIL - 1)] || 0; x += 5 * s * Math.cos(a); y += 5 * s * Math.sin(a); trail.push([x, y]); }
+  for (let k = 0; k < N_TAIL + 1; k++) { a += pose.tail[Math.min(k, N_TAIL - 1)] || 0; x += TAIL_SEG * s * Math.cos(a); y += TAIL_SEG * s * Math.sin(a); trail.push([x, y]); }
 }
 function pushTrail() {
   const h = trail[0];
@@ -98,7 +101,7 @@ function pushTrail() {
   let d = 0;
   for (let i = 1; i < trail.length; i++) {
     d += Math.hypot(trail[i][0] - trail[i - 1][0], trail[i][1] - trail[i - 1][1]);
-    if (d > SEG() * (N_BODY + 3) + 5 * s * (N_TAIL + 1)) { trail.length = i + 1; break; }
+    if (d > SEG_LEN * s * 1.3 * (N_BODY + 3) + TAIL_SEG * s * (N_TAIL + 1)) { trail.length = i + 1; break; }
   }
 }
 function trailBends() {
@@ -107,7 +110,7 @@ function trailBends() {
   let prev = heading + Math.PI, i = 0, px = trail[0][0], py = trail[0][1];
   let cx = px, cy = py; // walking point along the trail
   for (let k = 0; k < N_BODY + N_TAIL; k++) {
-    let need = k < N_BODY ? SEG() : 5 * s * pose.tailLen;
+    let need = k < N_BODY ? SEG() : TAIL_SEG * s * pose.tailLen;
     while (need > 0 && i < trail.length - 1) {
       const L = Math.hypot(trail[i + 1][0] - cx, trail[i + 1][1] - cy);
       if (L >= need) { const t = need / (L || 1); cx += (trail[i + 1][0] - cx) * t; cy += (trail[i + 1][1] - cy) * t; need = 0; }
@@ -124,7 +127,7 @@ function trailBends() {
 function carry(dx, dy) { if (!dx && !dy) return; nx += dx; ny += dy; trail.forEach((p) => { p[0] += dx; p[1] += dy; }); }
 
 // ---- walking: the head turns at a set rate, and a reversal is one committed U-turn
-function stepTo(tx, ty, vmax, dt, brisk) {
+function stepTo(tx, ty, vmax, dt, brisk, dash) {
   const dx = tx - nx, dy = ty - ny, dist = Math.hypot(dx, dy);
   if (dist < 1.5) { moving = ease(moving, 0, 10, dt); tuck = ease(tuck, 0, 12, dt); speed = 0; return true; }
   const want = Math.atan2(dy, dx);
@@ -144,7 +147,8 @@ function stepTo(tx, ty, vmax, dt, brisk) {
   gentle = Math.max(0, gentle - dt);
   const w = (narrow ? 7 * Math.min(1, 0.3 + tuck) : 5.5) * (gentle > 0 ? 0.45 : 1);
   heading += Math.max(-w * dt, Math.min(w * dt, diff));
-  let v = brisk ? vmax : Math.min(vmax, 40 * s + dist * 2.4);
+  // a dash (zoomies) keeps its speed until close and then pulls up sharply
+  let v = brisk ? vmax : Math.min(vmax, 40 * s + dist * (dash ? 6 : 2.4));
   if (Math.abs(diff) > 0.9 && dist < 30 * s) v = Math.min(v, 6 * s);
   if (Math.abs(diff) > 0.9) v = Math.min(v, narrow ? (16 * s + 6) * (0.4 + 0.6 * tuck) : 70 * s + 8); // slow down to turn tightly
   // speed up and slow down smoothly, never in a jump
@@ -152,7 +156,7 @@ function stepTo(tx, ty, vmax, dt, brisk) {
   speed = Math.max(speed - acc * 1.6 * dt, Math.min(speed + acc * dt, v));
   const mv = Math.min(dist, speed * dt);
   nx += Math.cos(heading) * mv; ny += Math.sin(heading) * mv;
-  gait += (mv / (15 * s)) * Math.PI;
+  gait += (mv / ((15 + 40 * runK) * s)) * Math.PI;
   moving = ease(moving, 1, 10, dt);
   pushTrail();
   return dist - mv < 1.5;
@@ -194,7 +198,11 @@ function pickIdle(force) {
   if (narrow && (name === 'spin' || name === 'crouch')) name = 'swish';
   lastB = name; bT = 0; bR = newR();
   if (name === 'wander') { behaviour = 'walk'; startWalk([[wanderX(clock + rand(5, 30)), clampY(ny + (Math.random() < 0.5 ? -1 : 1) * rand(60, 200) * s)]], 70 * s + 20); return; }
-  if (name === 'zoomies') { behaviour = 'walk'; const d = (Math.random() < 0.5 ? -1 : 1) * rand(140, 260) * s; startWalk([[wanderX(clock + 3), clampY(ny + d)], [wanderX(clock + 9), clampY(ny - d * 0.4)]], 330 * s + 60); return; }
+  if (name === 'zoomies') {
+    // a mad dash one way, then back, then a short one: aimed at the far end of the screen so each run is long
+    behaviour = 'walk'; const sy = scrollPos(), dn = ny < sy + vh / 2, far = (k) => clampY(sy + vh * (k ? 0.9 : 0.1));
+    const tz = startWalk([[wanderX(clock + 3), far(dn)], [wanderX(clock + 9), far(!dn)], [wanderX(clock + 13), clampY(sy + vh * rand(0.4, 0.6))]], 330 * s + 60); tz.dash = true; return;
+  }
   if (name === 'cross') { if (!startCross(false)) pickIdle('sit'); return; }
   if (name === 'bird') { if (!startBird()) pickIdle('look'); return; }
   const def = IDLE.find((o) => o[0] === name);
@@ -215,7 +223,8 @@ function startCross(scrollingNow) {
   nextCross = clock + rand(14, 30);
   free = true;
   const tx = midX(other);
-  const tk = startWalk([[midX(), by], [tx, by], [tx, clampY(by + (Math.random() < 0.5 ? -1 : 1) * 60 * s)]], (scrollingNow ? 420 : 240) * s + 40);
+  // it walks on down (or up) the far margin far enough to straighten out before it stops
+  const tk = startWalk([[midX(), by], [tx, by], [tx, clampY(by + (Math.random() < 0.5 ? -1 : 1) * (narrow ? 120 : 60) * s)]], (scrollingNow ? 420 : 240) * s + 40);
   tk.cross = true; tk.band = by; tk.from = side;
   behaviour = 'walk';
   return true;
@@ -313,13 +322,15 @@ function step(dt) {
       if (wasAsleep) { mode = 'wake'; behaviour = 'stretch'; bT = 0; } else mode = 'follow';
     }
     if (mode === 'wake') {
-      bT += dt; pose = blend(pose, BEHAVIOURS.stretch(bT, bR), 1 - Math.exp(-7 * dt));
+      bT += dt; pose = blend(pose, slim(BEHAVIOURS.stretch(bT, bR)), 1 - Math.exp(-7 * dt));
       if (bT > 0.8) { seedTrail(); mode = 'follow'; modeT = 0; }
     } else if (mode === 'follow') stepFollow(dt, sy, scrolling);
     else if (mode === 'walk') stepWalk(dt);
     else stepIdle(dt);
   }
   if (bird) stepBird(dt);
+  // a quick pace turns into a bound (one bound covers about a body length and a half)
+  { const tgt = mode === 'enter' ? 0 : Math.max(0, Math.min(1, (speed - (170 * s + 30)) / (120 * s + 30))); runK = ease(runK, tgt, tgt > runK ? 9 : 5, dt); }
 
   // stay on screen: if you scroll faster than it walks, it is carried along
   if (mode !== 'enter') {
@@ -340,16 +351,21 @@ function step(dt) {
   zs.forEach((z) => { if (z._t != null) z._t += dt; });
 }
 
-function walkPose(dt, run) {
+function walkPose(dt) {
   bR.look = 0.5 * noise(clock * 0.9, 5);
-  const wk = walk(clock, bR, gait, run);
+  const wk = walk(clock, bR, gait, runK);
   pose = blend(pose, wk, 1 - Math.exp(-10 * dt));
+  // the bound itself is too quick to blend: follow it directly, as far as the cat is running
+  pose.bodyLen += (wk.bodyLen - pose.bodyLen) * runK;
+  pose.legs.k = wk.legs.k; pose.legs.st = wk.legs.st; pose.legs.sp = narrow ? 0.4 : 1;
   const tb = trailBends();
-  pose.bend = tb.slice(0, N_BODY).map((v, i) => v + 0.04 * Math.sin(gait + i * 0.55) * moving);
+  // the body follows the path, but a sharp kink passes along it smoothly rather than snapping the hips round
+  const prevBend = pose.bend, bl = 4 * dt;
+  pose.bend = tb.slice(0, N_BODY).map((v, i) => { const t = v + 0.04 * Math.sin(gait + i * 0.55) * moving; return prevBend[i] + Math.max(-bl, Math.min(bl, t - prevBend[i])); });
   // the tail trails along the path, with a lazy sway of its own
   const tw = wk.tail;
-  const kt = 1 - Math.exp(-10 * dt);
-  pose.tail = pose.tail.map((v, i) => v + Math.max(-2.5 * dt, Math.min(2.5 * dt, (tb[N_BODY + i] * 0.85 + tw[i] * 0.5 - v) * kt))); // never a flick
+  const kt = 1 - Math.exp(-10 * dt), lim = (2.5 + 4 * runK) * dt, own = 0.5 + 0.5 * runK;
+  pose.tail = pose.tail.map((v, i) => { const l = lim * (1.2 - 0.12 * i); return v + Math.max(-l, Math.min(l, (tb[N_BODY + i] * 0.85 + tw[i] * own - v) * kt)); }); // never a flick: the tip turns slowest
 }
 
 function stepFollow(dt, sy, scrolling) {
@@ -361,7 +377,7 @@ function stepFollow(dt, sy, scrolling) {
   const vmax = (narrow ? 300 : 420) * s + 40;
   if (Math.sign(d) === dirSign || Math.abs(d) < 4) stepTo(wanderX(clock), ty, vmax, dt);
   else { moving = ease(moving, 0, 8, dt); speed = Math.max(0, speed - 1500 * dt); }
-  walkPose(dt, Math.abs(svF) > 500);
+  walkPose(dt);
   // now and then, cross to the other side while you scroll
   if (scrolling && clock > nextCross && Math.abs(svF) < 120 && modeT > 2 && Math.random() < dt * 0.25) { if (startCross(true)) return; }
   if (!scrolling && clock - lastScrollT > 0.6) {
@@ -380,15 +396,15 @@ function stepWalk(dt) {
     if ((off || tk.colT > 2.5) && inCol) {
       // head for the nearer margin straight away
       const near = nx < vw / 2 ? 'L' : 'R';
-      tk.pts = [[midX(near), clampY(ny)]]; tk.band = null; tk.speed = Math.max(tk.speed, 420 * s + 60); modeT = 0;
+      tk.pts = [[midX(near), clampY(ny)]]; if (narrow) tk.pts.push([midX(near), clampY(ny + (ny - scrollPos() < vh / 2 ? 1 : -1) * 120 * s)]); tk.band = null; tk.speed = Math.max(tk.speed, 420 * s + 60); modeT = 0;
     }
   }
   // aim inside the screen as it is now: the page may have scrolled since the walk was planned.
   // If its target has scrolled off, head back towards the middle of the screen instead
   if (free && tk.band == null && Math.abs(clampY(tk.pts[0][1]) - tk.pts[0][1]) > 2) tk.pts[0][1] = clampY(ny + (ny - scrollPos() < vh / 2 ? 1 : -1) * 90 * s);
   const tx = tk.pts[0][0], ty = clampY(tk.pts[0][1]);
-  const done = stepTo(tx, ty, tk.speed, dt, free);
-  walkPose(dt, tk.speed > 250);
+  const done = stepTo(tx, ty, tk.speed, dt, free, tk.dash);
+  walkPose(dt);
   if (!done && modeT < (tk.cross ? 4 : 8)) return;
   tk.pts.shift(); modeT = 0;
   if (tk.pts.length) return;
@@ -408,18 +424,32 @@ function stepWalk(dt) {
 // in a thin margin: tail tucked in, paws close, head turns kept small
 function slim(tp) {
   if (!narrow) return tp;
-  tp.tail = tp.tail.map((v) => v * 0.55); tp.tailLen *= 0.8; tp.neck *= 0.6;
+  // a tail wrapped round a sitting cat wraps a little tighter; any other tail stays closer in
+  const wrapped = Math.abs(tp.tail.reduce((a, v) => a + v, 0)) > 2;
+  tp.tail = tp.tail.map((v) => v * (wrapped ? 1.15 : 0.55)); tp.tailLen *= 0.8; tp.neck *= 0.4;
+  if (behaviour !== 'sleep') tp.bend = tp.bend.map((v) => v * 0.6);
   for (const k of ['fl', 'fr', 'hl', 'hr']) tp.paws[k][1] *= 0.75;
+  if (tp.legs) tp.legs.sp = 0.4;
   return tp;
 }
 function stepIdle(dt) {
   tuck = ease(tuck, 0, 12, dt); speed = 0;
-  if (free && !bird) { side = nx < vw / 2 ? 'L' : 'R'; const away = ny - scrollPos() < vh / 2 ? 1 : -1; const t2 = startWalk([[midX(), clampY(ny + away * 90 * s)]], 160 * s + 30); t2.cross = true; return; }
+  if (free && !bird) { side = nx < vw / 2 ? 'L' : 'R'; const away = ny - scrollPos() < vh / 2 ? 1 : -1; const t2 = startWalk([[midX(), clampY(ny + away * 90 * s)]], 260 * s + 60); t2.cross = true; return; } // off its margin: hurry back
+  // in a thin margin it lines itself up with the margin before it settles into anything
+  if (narrow && !bird && behaviour !== 'sleep' && (Math.abs(Math.cos(heading)) > 0.4 || pose.bend.reduce((t, v) => t + Math.abs(v), 0) > 0.7)) {
+    tuck = ease(tuck, 1, 12, dt);
+    heading += Math.max(-4 * dt, Math.min(4 * dt, angDiff(heading, faceIdle())));
+    pose = blend(pose, slim(walk(clock, bR, 0, 0)), 1 - Math.exp(-8 * dt));
+    pose.bend = pose.bend.map((v) => v * Math.exp(-5 * dt)); // and straightens its body
+    return;
+  }
   idleTime += dt; bT += dt;
   moving = ease(moving, 0, 8, dt);
   if (bird && bird.phase !== 'away') {
     // watch the bird, wiggle, then pounce
-    const ang = Math.atan2(bird.y - ny, bird.x - nx);
+    // in a thin margin it stays lined up with the margin and turns just its head to the bird
+    const toBird = Math.atan2(bird.y - ny, bird.x - nx);
+    const ang = narrow && behaviour !== 'pounce' ? (bird.y >= ny ? Math.PI / 2 : -Math.PI / 2) : toBird;
     if (bird.phase === 'ground' && behaviour === 'look' && bird.t > 0.8) { behaviour = 'crouch'; bT = 0; }
     if (behaviour === 'crouch' && bT > 1.3) { behaviour = 'pounce'; bT = 0; }
     if (behaviour === 'pounce') {
@@ -430,7 +460,7 @@ function stepIdle(dt) {
     } else heading += Math.max(-3 * dt, Math.min(3 * dt, angDiff(heading, ang) * Math.min(1, dt * 4)));
     const f = behaviour === 'pounce' ? BEHAVIOURS.stretch : behaviour === 'crouch' ? BEHAVIOURS.crouch : BEHAVIOURS.look;
     const p = slim(f(bT, bR, gait));
-    if (behaviour === 'look') p.neck = 0;
+    if (behaviour === 'look') p.neck = narrow ? Math.max(-0.5, Math.min(0.5, angDiff(heading, toBird))) : 0;
     pose = blend(pose, p, 1 - Math.exp(-9 * dt));
     return;
   }
@@ -447,6 +477,7 @@ function stepIdle(dt) {
 // ---- the entrance: walks in seen from the side, then turns into the view from above
 // no room for the side view: fade in already in the margin, walking down it
 function appearInMargin() {
+  resetSleep();
   const sy = scrollPos();
   enter = null; side = 'R'; free = false; nx = midX('R'); ny = clampY(sy + vh * 0.5); heading = Math.PI / 2;
   pose = walk(0, bR, 0, false); seedTrail(); mode = 'walk'; modeT = 0; behaviour = 'walk'; shown = 0;
@@ -454,15 +485,15 @@ function appearInMargin() {
 }
 function planEnter() {
   const sy = scrollPos(), mw = M.R.r - M.R.l;
-  if (mw >= 80 * s + 16) {
+  if (mw >= (80 / 1.5) * s + 16) {
     // wide margins: walk in from the right-hand screen edge, facing left
-    const x0 = vw - 4 - 63 * s;
-    enter = { face: -1, x0, x1: Math.max(M.R.l + 6 + 15 * s, x0 - 60 * s), y: sy + vh * 0.55 };
+    const x0 = vw - 4 - SIDE_BACK * s;
+    enter = { face: -1, x0, x1: Math.max(M.R.l + 6 + 12 * s, x0 - 60 * s), y: sy + vh * 0.55 };
   } else {
     // thin margins (phones): stroll in along an empty strip to the right-hand margin
     const bs = bands(40 * s + 8).filter((b) => b > sy + vh * 0.25 && b < sy + vh * 0.8);
     if (!bs.length) { appearInMargin(); return; }
-    enter = { face: 1, x0: 4 + 63 * s, x1: midX('R') - 4 * s, y: bs[0] };
+    enter = { face: 1, x0: 4 + SIDE_BACK * s, x1: midX('R') - 4 * s, y: bs[0] };
   }
   enter.phase = 'walk'; enter.x = enter.x0; enter.gait = 0; enter.t = 0;
   side = 'R'; free = true;
@@ -475,11 +506,11 @@ function stepEnter(dt) {
   if (e.gone) { shown = ease(shown, 0, 14, dt); if (shown < 0.03) appearInMargin(); return; }
   const TURN = e.fast ? 0.45 : 0.9;
   // it keeps walking while it turns, so it never stands still over the page
-  const v0 = 110 * s + 30, slow = v0 * 0.9 * 0.5;
+  const v0 = 70 * s + 30, slow = v0 * 0.9 * 0.5;
   if (e.phase === 'walk' || e.phase === 'turn') {
     const v = e.phase === 'walk' ? v0 : v0 * Math.max(0.15, 1 - e.t / TURN);
     const dx = e.x1 - e.x, mv = Math.min(Math.abs(dx), v * dt);
-    e.x += Math.sign(dx) * mv; e.gait += (mv / (6 * s)) * Math.PI * 0.5;
+    e.x += Math.sign(dx) * mv; e.gait += (mv / (22 * s)) * Math.PI * 2; // a stride matched to the step, so the paws don't slide
     if (e.phase === 'walk' && Math.abs(e.x1 - e.x) <= slow) { e.phase = 'turn'; e.t = 0; }
   }
   if (e.phase === 'turn' && e.t > TURN) {
@@ -533,9 +564,14 @@ function place(el, size, cx, cy) {
 }
 
 let drawDt = 0;
+// back to the cat seen from above at once (after hiding, restoring or reappearing)
+function resetSleep() {
+  sleepK = 0; g2._k = ''; g1.style.opacity = ''; g2.style.opacity = '';
+  path2.setAttribute('d', ''); halo2.setAttribute('d', '');
+}
 function draw() {
   const sy = scrollPos();
-  let pts;
+  let pts, pts2 = null;
   if (enter) {
     const e = enter, sp = sideShape(e.gait, e.x, e.y, e.face, s, e.phase === 'walk' ? 0 : Math.min(1, e.t / 0.5));
     if (e.phase === 'turn') {
@@ -547,16 +583,30 @@ function draw() {
     } else pts = sp;
   } else {
     // curled up asleep it is wider than it is walking: in a thin margin it curls up a little smaller
-    curlK = ease(curlK, narrow && mode === 'idle' && behaviour === 'sleep' ? 0.55 : 1, 2.2, drawDt);
-    pts = shape(pose, nx, ny, heading, s * (1 + 0.18 * jump) * (1 - 0.32 * tuck) * curlK, true);
+    curlK = ease(curlK, narrow && mode === 'idle' && behaviour === 'sleep' ? 0.55 : 1, narrow ? 4 : 2.2, drawDt);
+    // in a thin margin it sits a little smaller than it walks, so the sitting poses fit
+    idleK = ease(idleK, narrow && (mode === 'idle' || mode === 'wake') ? 0.82 : 1, 3, drawDt);
+    const sc = s * idleK * (1 + 0.18 * jump) * (1 - (narrow ? 0.45 : 0.32) * tuck) * curlK;
+    pts = shape(pose, nx, ny, heading, sc, true);
+    // settling to sleep, it dissolves into the curled-up drawing (and back out when it wakes)
+    sleepK = ease(sleepK, mode === 'idle' && behaviour === 'sleep' && bT > 0.4 ? 1 : 0, 2.6, drawDt);
+    if (sleepK > 0.004) {
+      const [a0, a1, b0, b1] = bbox(pts), br = 1 + 0.025 * Math.sin(clock * 1.5);
+      pts2 = sleepShape((a0 + a1) / 2, (b0 + b1) / 2, heading + Math.PI / 2, -(bR.side || 1), sc * 0.95 * br);
+    }
   }
+  if (pts2) { const n = pts.length, all = pts.concat(pts2); fitInside(all, sy, drawDt); pts = all.slice(0, n); pts2 = all.slice(n); }
   // every point on screen, and inside the margin unless it is crossing or entering
-  const fdx = fitInside(pts, sy, drawDt);
+  const fdx = pts2 ? 0 : fitInside(pts, sy, drawDt);
   if (fdx && !enter && !free) carry(fdx * 0.25, 0); // let the body follow where it was drawn
-  lastPts = pts;
-  const [minX, maxX, minY, maxY] = bbox(pts);
+  lastPts = pts2 ? pts.concat(pts2) : pts;
+  const [minX, maxX, minY, maxY] = bbox(lastPts);
   const [bx, by] = place(catSvg, BOX, (minX + maxX) / 2, (minY + maxY) / 2);
   { const d = toPath(pts.map((v, i) => (i % 2 ? v - by : v - bx))); path.setAttribute('d', d); halo.setAttribute('d', d); }
+  { const k = pts2 ? (sleepK * sleepK * (3 - 2 * sleepK)).toFixed(2) : '';
+    if (g2._k !== k) { g2._k = k; g1.style.opacity = k ? (1 - k).toFixed(2) : ''; g2.style.opacity = k;
+      if (!k) { path2.setAttribute('d', ''); halo2.setAttribute('d', ''); } }
+    if (pts2) { const d = toPath(pts2.map((v, i) => (i % 2 ? v - by : v - bx))); path2.setAttribute('d', d); halo2.setAttribute('d', d); } }
   const op = shown.toFixed(2), vis = shown < 0.01 ? 'none' : '';
   if (op !== lastOp) { catSvg.style.opacity = op; lastOp = op; }
   if (vis !== lastVis) { catSvg.style.display = vis; catSvg.style.visibility = 'visible'; lastVis = vis; }
@@ -584,7 +634,7 @@ function still() {
   if (off) { catSvg.style.display = 'none'; return; }
   side = 'R'; free = false;
   const sy = scrollPos();
-  const pts = shape(BEHAVIOURS.sleep(0, { side: 1, a: 0 }), midX('R'), sy + vh - 40 * s, -Math.PI / 2, s);
+  const pts = sleepShape(midX('R'), sy + vh - 40 * s, 0, 1, s * (narrow ? 0.55 : 1));
   fitInside(pts, sy);
   const [a, b, c, d] = bbox(pts);
   const [bx, by] = place(catSvg, BOX, (a + b) / 2, (c + d) / 2);
@@ -605,7 +655,7 @@ function wireSwitch() {
       if (calm.matches) { still(); return; }
       if (!off && shown < 0.05 && !enter) {
         side = 'R'; free = false; nx = midX(); ny = clampY(scrollPos() + vh * 0.6); heading = Math.PI / 2;
-        pose = BEHAVIOURS.sit(0, bR); seedTrail(); task = null; mode = 'idle'; pickIdle('sit');
+        pose = BEHAVIOURS.sit(0, bR); seedTrail(); task = null; mode = 'idle'; pickIdle('sit'); resetSleep();
       }
       kick();
     });
@@ -624,7 +674,7 @@ function restore() {
     side = v.side === 'L' ? 'L' : 'R'; free = false;
     nx = midX(); ny = clampY(scrollPos() + v.sy * vh);
     heading = narrow ? (Math.sin(v.h) >= 0 ? Math.PI / 2 : -Math.PI / 2) : v.h;
-    pose = BEHAVIOURS.sit(0, bR); seedTrail(); mode = 'idle'; pickIdle('sit');
+    pose = BEHAVIOURS.sit(0, bR); seedTrail(); mode = 'idle'; pickIdle('sit'); resetSleep();
     return true;
   } catch (e) { return false; }
 }
@@ -664,7 +714,7 @@ function start() {
       cross() { return mode !== 'enter' && startCross(false); },
       state() {
         const sy = scrollPos();
-        return { tk: task && { p: task.pts.map((q) => [Math.round(q[0]), Math.round(q[1] - sy)]), v: Math.round(task.speed), band: task.band }, spd: Math.round(speed), fit: lastFit, mode, behaviour, side, free, enter: enter && enter.phase, crossing: !!(task && task.cross), heading, nx: enter ? enter.x : nx, ny: (enter ? enter.y : ny) - sy, s, narrow, vw, vh, colL, colR, shown,
+        return { bend: pose.bend.map((v) => +v.toFixed(2)), tail: pose.tail.map((v) => +v.toFixed(2)), trailN: trail.length, runK: +runK.toFixed(2), legK: +(pose.legs ? pose.legs.k : 0).toFixed(2), tk: task && { p: task.pts.map((q) => [Math.round(q[0]), Math.round(q[1] - sy)]), v: Math.round(task.speed), band: task.band }, spd: Math.round(speed), fit: lastFit, mode, behaviour, side, free, enter: enter && enter.phase, crossing: !!(task && task.cross), heading, nx: enter ? enter.x : nx, ny: (enter ? enter.y : ny) - sy, s, narrow, vw, vh, colL, colR, shown,
           pts: lastPts && lastPts.map((v, i) => (i % 2 ? v - sy : v)), bird: bird && { x: bird.x, y: bird.y - sy, phase: bird.phase, a: bird.a } };
       },
       scrolled() { lastScrollT = clock; },

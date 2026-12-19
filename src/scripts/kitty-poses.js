@@ -5,28 +5,38 @@ import { basePose, N_BODY, N_TAIL } from './kitty-shape.js';
 const S = Math.sin;
 const fill = (n, f) => Array.from({ length: n }, (_, i) => f(i));
 
+// Walking, or running when `run` (0 to 1) is up. Running is a bound: the legs work in pairs,
+// the body stretches out (front paws reaching, hind paws pushing back) then gathers up under itself.
 export function walk(t, r, gait, run) {
+  const k = typeof run === 'number' ? Math.max(0, Math.min(1, run)) : run ? 1 : 0;
   const p = basePose();
-  const sway = run ? 0.09 : 0.06;
-  p.bend = fill(N_BODY, (i) => sway * S(gait + i * 0.55));
-  p.neck = 0.05 * S(gait * 0.5) + 0.25 * r.look;
-  p.tail = fill(N_TAIL, (i) => (0.05 + 0.13 * S(t * (run ? 3 : 1.6) + i * 0.7 + r.a)) * (0.4 + i / N_TAIL));
-  const st = run ? 5.5 : 4;
-  p.paws.fl = [st * S(gait), 3.2];
-  p.paws.hr = [st * S(gait), 3.4];
-  p.paws.fr = [st * S(gait + Math.PI), 3.2];
-  p.paws.hl = [st * S(gait + Math.PI), 3.4];
-  p.bodyLen = run ? 1.08 : 1;
+  const lerp = (a, b, u) => a + (b - a) * u;
+  p.bend = fill(N_BODY, (i) => 0.06 * (1 - k) * S(gait + i * 0.55));
+  p.neck = (0.05 * S(gait * 0.5) + 0.25 * r.look) * (1 - 0.7 * k);
+  const st = 0.5 + 0.5 * Math.cos(gait);
+  p.tail = fill(N_TAIL, (i) => lerp(
+    (0.05 + 0.13 * S(t * 1.6 + i * 0.7 + r.a)) * (0.4 + i / N_TAIL),
+    lerp(i < 2 ? -0.16 : 0.2, i < 3 ? -0.03 : 0.05, st), k));
+  // walking: the paws show beside the body by turns, opposite corners together
+  const sh = 1.8 * (1 - k), on = 0.5 + 0.5 * S(gait), off = 1 - on;
+  p.paws.fl = [4 * S(gait), sh * on];
+  p.paws.hr = [4 * S(gait), sh * on];
+  p.paws.fr = [4 * S(gait + Math.PI), sh * off];
+  p.paws.hl = [4 * S(gait + Math.PI), sh * off];
+  p.legs = { k, st };
+  p.bodyLen = lerp(1, lerp(0.74, 1.27, st), k);
+  p.earL = p.earR = 1 - 0.3 * k;
   return p;
 }
 
 function sitBase(t, r) {
   const p = basePose();
   p.bodyLen = 0.74; p.hips = 1.28; p.belly = 1.08 + 0.03 * S(t * 1.7);
-  p.paws.fl = [-2.2, 2.6]; p.paws.fr = [-2.2, 2.6];
+  p.paws.fl = [-2.2, 1.2]; p.paws.fr = [-2.2, 1.2];
   p.paws.hl = [-2, 4.2]; p.paws.hr = [-2, 4.2];
-  const side = r.side;
-  p.tail = fill(N_TAIL, (i) => side * (0.34 + 0.04 * S(t * 0.8 + i)));
+  // the tail wraps round to lie along its side
+  const side = r.side, wrap = [0.85, 0.75, 0.6, 0.45, 0.3, 0.2];
+  p.tail = fill(N_TAIL, (i) => side * (wrap[i] + 0.03 * S(t * 0.8 + i)));
   return p;
 }
 
@@ -46,7 +56,7 @@ export const BEHAVIOURS = {
 
   groom(t, r) { // licks its flank
     const p = sitBase(t, r);
-    p.neck = r.side * (1.1 + 0.1 * S(t * 7));
+    p.neck = r.side * (1.75 + 0.1 * S(t * 7)); // head right round over the shoulder
     p.headLen = 0.9 + 0.05 * S(t * 7);
     p.bend = fill(N_BODY, (i) => (i < 4 ? r.side * 0.16 : 0));
     return p;
@@ -75,9 +85,8 @@ export const BEHAVIOURS = {
   stretch(t, r) {
     const p = basePose();
     const k = Math.min(1, t / 0.6);
-    p.bodyLen = 1 + 0.2 * k; p.belly = 0.86; p.hips = 1.05;
-    p.paws.fl = [-11 * k, 4.2]; p.paws.fr = [-11 * k, 4.2];
-    p.paws.hl = [4 * k, 3.4]; p.paws.hr = [4 * k, 3.4];
+    p.bodyLen = 1 + 0.12 * k; p.belly = 0.86; p.hips = 1.05;
+    p.legs = { k, st: 1, h: 0, x: 1 }; // front paws reach right out past the nose
     p.headLen = 0.9; p.earL = p.earR = 0.7;
     p.tail = fill(N_TAIL, (i) => 0.08 * S(t * 2 + i));
     return p;
@@ -125,6 +134,7 @@ export const BEHAVIOURS = {
     p.bend = fill(N_BODY, (i) => (i > 4 ? 0.09 * S(t * 16) : 0));
     p.tail = fill(N_TAIL, (i) => 0.25 * S(t * 9 + i * 0.8) * (i / N_TAIL));
     p.earL = p.earR = 1.15;
+    p.legs = { k: 0.6, st: 0.3, h: 0, x: 0 }; // front paws set out to the sides
     return p;
   },
 
@@ -164,5 +174,7 @@ export function blend(a, b, k) {
   o.bend = a.bend.map((v, i) => m(v, b.bend[i]));
   o.tail = a.tail.map((v, i) => m(v, b.tail[i]));
   for (const k2 of ['fl', 'fr', 'hl', 'hr']) o.paws[k2] = [m(a.paws[k2][0], b.paws[k2][0]), m(a.paws[k2][1], b.paws[k2][1])];
+  const la = a.legs || o.legs, lb = b.legs || o.legs;
+  o.legs = { k: m(la.k, lb.k), st: m(la.st, lb.st), sp: lb.sp ?? la.sp ?? 1, h: m(la.h ?? 1, lb.h ?? 1), x: m(la.x || 0, lb.x || 0) };
   return o;
 }
