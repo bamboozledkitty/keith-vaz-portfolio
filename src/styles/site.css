@@ -248,3 +248,25 @@ div.l i{grid-row:2;grid-column:1 / -1}
 .rs.dock .rsh::before{top:calc(6px + env(safe-area-inset-top))}
 }
 @media (max-width:700px) and (prefers-reduced-motion: reduce){.rs{transition:none}}
+
+/* One row pattern for every "text + trailing detail" row on the site:
+   the text takes the remaining width and wraps in its own column; the detail
+   never wraps, never drops below, stays pinned right on the text's first line. */
+.w,a.l,.pj{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;column-gap:20px}
+.w{column-gap:24px}
+.w .m,a.l span,.pk{grid-column:2;grid-row:1;justify-self:end;text-align:right;white-space:nowrap}
+.w .t{grid-column:1;grid-row:1}
+.pd{grid-row:2}
+div.l{display:grid;grid-template-columns:200px minmax(0,1fr) auto;align-items:baseline;column-gap:20px}
+div.l b{grid-row:1;grid-column:1}
+div.l i{grid-row:1;grid-column:2}
+div.l span{grid-row:1;grid-column:3;justify-self:end;text-align:right;white-space:nowrap}
+.vcap{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:16px}
+.vcap nav{justify-self:end}
+@media (max-width:700px){
+div.l{grid-template-columns:minmax(0,1fr) auto;column-gap:16px}
+div.l b{grid-row:1;grid-column:1}
+div.l span{grid-row:1;grid-column:2}
+div.l i{grid-row:2;grid-column:1 / -1}
+.w{column-gap:16px}
+}
