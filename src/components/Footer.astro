@@ -1,11 +1,10 @@
 ---
 import { elsewhere } from '../data/site.js';
-import Cat from './Cat.astro';
 ---
 <footer id="contact" class="ft">
-<Cat name="cat-footer-peek" cls="cat-ft" />
 <p class="big">Reach out to me on</p>
 <nav class="nav" aria-label="Elsewhere">
 {elsewhere.map((l) => <a href={l.href}>{l.t}</a>)}
 </nav>
+<button type="button" class="kt" data-kitty-toggle hidden>Hide the cat</button>
 </footer>

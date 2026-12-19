@@ -1,7 +1,6 @@
 ---
 import Header from './Header.astro';
 import Footer from './Footer.astro';
-import Cat from './Cat.astro';
 import { SITE, intro, cases, workLede, writing, writingLede, projects, speaking, experience, stills } from '../data/site.js';
 import { picture } from '../lib/pic.js';
 const { bg = false } = Astro.props;
@@ -9,10 +8,9 @@ const { bg = false } = Astro.props;
 <div class="wrap">
 <Header />
 <main id={bg ? undefined : 'main'}>
-<section class="intro has-cat">
+<section class="intro">
 <h1 class="h1">{intro.title}</h1>
-{(() => { const k = 'befriending every cat that lets me'; const i = intro.lede.indexOf(k); return i < 0 ? <p class="lede">{intro.lede}</p> : <p class="lede">{intro.lede.slice(0, i)}<span class="catcue">{k}</span>{intro.lede.slice(i + k.length)}</p>; })()}
-<span class="cat-home" aria-hidden="true"><Cat name="cat-home-sitting" cls="sit" /><Cat name="cat-home-looking-up" cls="up" /></span>
+<p class="lede">{intro.lede}</p>
 </section>
 <section id="strands" class="cells">
 <div class="cell">
