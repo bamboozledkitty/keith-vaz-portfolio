@@ -26,6 +26,7 @@ export const cases = [
 export const workLede = 'Write-ups from my design systems work';
 
 export const writing = [
+  { t: 'AI Broke Your Job Title ‘Moat.’ What Happens Now?', where: 'Salesforce', href: 'https://www.salesforce.com/blog/ai-redefine-job-title/' },
   { t: 'Rethinking AI: The Overdue Upgrade to Humanity', where: 'Medium', href: 'https://keithvaz.medium.com/rethinking-ai-the-overdue-upgrade-to-humanity-bc4e98782a99' },
   { t: 'Ride-hailing bidding models: a ticking time bomb', where: 'Medium', href: 'https://keithvaz.medium.com/the-hidden-costs-of-ride-hailing-bidding-models-a-ticking-time-bomb-29f32920daa0' },
   { t: 'What if time zones were countries', where: 'Medium', href: 'https://keithvaz.medium.com/what-if-time-zones-were-countries-a-thought-experiment-cdbfcca498c9' },
@@ -37,7 +38,7 @@ export const writing = [
   { t: 'App Store Anarchy: A User’s Perspective', where: 'Medium', href: 'https://keithvaz.medium.com/if-you-cant-change-the-app-store-make-one-c01ccf50619c' },
   { t: 'Why People Avoid Taxes', where: 'Perplexity', href: 'https://www.perplexity.ai/page/Why-People-Avoid-rEW0J0jOSJWFewGwjpUY1g' },
 ];
-export const writingLede = 'Ten essays and thought experiments';
+export const writingLede = 'Eleven essays and thought experiments';
 
 export const projects = [
   { n: 'Take the Wheel', k: 'Claude Code plugin', d: 'You set the goal and the agent takes the wheel. It makes the calls and reports back in plain language, for the whole session.', href: 'https://github.com/bamboozledkitty/take-the-wheel', home: true },
