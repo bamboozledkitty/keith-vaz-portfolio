@@ -11,6 +11,7 @@ export const SITE = {
 };
 
 export const intro = {
+  role: 'Lead Product Designer, Design Systems at Salesforce', // grey line above the headline, his pick 20 Dec (board D17)
   title: 'A human in love with systems, innovating and automating.',
   lede: 'I’m Keith. I design the building blocks behind big products, the parts nobody notices but everyone relies on. Right now that’s at Salesforce. I untangle messy, complex things with equal parts logic and creativity. Off the clock I’m dialling in pour-overs, learning to bake bread (results vary), befriending every cat that lets me, and losing whole evenings to open-world games and shiny new tech.',
 };

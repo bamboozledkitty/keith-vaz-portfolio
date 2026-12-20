@@ -9,6 +9,7 @@ const { bg = false } = Astro.props;
 <Header />
 <main id={bg ? undefined : 'main'}>
 <section class="intro">
+<p class="eyebrow">{intro.role}</p>
 <h1 class="h1">{intro.title}</h1>
 <p class="lede">{intro.lede}</p>
 </section>
