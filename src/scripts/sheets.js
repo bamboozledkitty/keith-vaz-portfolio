@@ -26,6 +26,7 @@ let base = { path: location.pathname, title: document.title };
 let opener = null;     // what had focus before the sheet opened
 let savedY = 0;
 let busy = null;
+let pendingHash = null; // an in-page link to follow once the sheet has closed
 
 // A page opened straight at a sheet's address: the page behind it is in .bgp.
 const bgp = pg && pg.querySelector(':scope > .bgp');
@@ -56,6 +57,7 @@ function markLinks(root) {
   if (!note) { note = document.createElement('span'); note.id = 'nt'; note.className = 'sr'; note.textContent = 'Opens in a new tab'; document.body.appendChild(note); }
   root.querySelectorAll('a[href]').forEach((a) => {
     const u = new URL(a.href, location.href);
+    if (u.protocol === 'mailto:') return;
     if (u.origin !== location.origin || /\.pdf$/.test(u.pathname)) { a.target = '_blank'; a.rel = 'noopener'; a.setAttribute('aria-describedby', 'nt'); }
   });
 }
@@ -142,6 +144,8 @@ function finishClose() {
   else { l.classList.add('out'); setTimeout(done, 240); }
   if (opener && document.contains(opener)) opener.focus({ preventScroll: true });
   opener = null;
+  // after the browser has put the page back where it was, go on to the link's place
+  if (pendingHash) { const h = pendingHash; pendingHash = null; setTimeout(() => requestAnimationFrame(() => goToHash(h)), 60); }
 }
 
 function requestClose() {
@@ -167,7 +171,15 @@ document.addEventListener('click', (e) => {
     if (isSheet(url.pathname) && a.closest('[data-close]')) { e.preventDefault(); swapStandalone(url.pathname); }
     return;
   }
-  if (layer && a.hasAttribute('data-closer')) { e.preventDefault(); requestClose(); return; }
+  if (layer && a.hasAttribute('data-closer')) {
+    e.preventDefault();
+    // a tap on the dimmed page over one of its own in-page links (Contact): close the sheet, then go there
+    if (a.classList.contains('scrim') && pg) {
+      const hit = [...pg.querySelectorAll('a[href^="#"]')].find((l) => { const r = l.getBoundingClientRect(); return r.width && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; });
+      if (hit) pendingHash = hit.getAttribute('href');
+    }
+    requestClose(); return;
+  }
   if (isSheet(url.pathname)) { e.preventDefault(); open(url.pathname); return; }
   if (layer && url.pathname === base.path && !url.hash) { e.preventDefault(); requestClose(); }
 });
@@ -223,14 +235,18 @@ async function swapStandalone(path) {
 document.addEventListener('click', (e) => {
   const a = !e.defaultPrevented && e.target.closest && e.target.closest('a[href^="#"]');
   if (!a || a.getAttribute('href').length < 2) return;
-  const t = document.getElementById(a.getAttribute('href').slice(1));
-  if (!t) return;
+  if (!document.getElementById(a.getAttribute('href').slice(1))) return;
   e.preventDefault();
+  goToHash(a.getAttribute('href'));
+});
+function goToHash(h) {
+  const t = document.getElementById(h.slice(1));
+  if (!t) return;
   t.scrollIntoView({ behavior: reduce.matches ? 'auto' : 'smooth', block: 'start' });
   if (!t.hasAttribute('tabindex')) t.setAttribute('tabindex', '-1');
   t.focus({ preventScroll: true });
-  history.replaceState(history.state, '', a.getAttribute('href'));
-});
+  history.replaceState(history.state, '', location.pathname + h);
+}
 
 const phone = matchMedia('(max-width: 700px)');
 // Phone: once the write-up is scrolled, the sheet docks to the top of the screen.

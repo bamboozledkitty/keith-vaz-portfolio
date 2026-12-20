@@ -1,7 +1,9 @@
 // All the site's words and links that aren't inside a write-up.
 // Write-up text lives in src/content/work/<slug>.html.
 
+export const EMAIL = 'hello@keithvaz.xyz';
 export const SITE = {
+  role: 'Lead Product Designer, Design Systems',
   name: 'Keith Vaz',
   description: 'I design the building blocks behind big products, the parts nobody notices but everyone relies on.',
   url: 'https://keithvaz.xyz',
@@ -56,7 +58,7 @@ export const speaking = [
   { t: 'Mentoring on ADPList', when: '2022-2025', href: 'https://adplist.org/mentors/keith-vaz' },
   { t: 'Config Watch Party, Friends of Figma Bangalore', when: '2024', href: 'https://www.linkedin.com/feed/update/urn:li:activity:7216776217260146688/' },
   { t: 'ADPList Bangalore meetup talk', when: '2024', href: 'https://www.linkedin.com/posts/keeithvaz_had-a-great-evening-today-at-adplists-bangalore-share-7154495796992733184-9znS/' },
-  { t: 'Config talk: designing a super app for Southeast Asia', when: '2022', href: 'https://www.linkedin.com/posts/keeithvaz_config2022-share-6933108247901913088-TLht/' },
+  { t: 'Config talk: designing a super app for Southeast Asia', when: '2022', href: 'https://www.youtube.com/watch?v=NRUVUdAUNQU' },
 ];
 
 export const experience = [

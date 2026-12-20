@@ -1,9 +1,10 @@
 ---
-import { elsewhere } from '../data/site.js';
+import { elsewhere, EMAIL } from '../data/site.js';
 ---
 <footer id="contact" class="ft">
 <p class="big">Reach out to me on</p>
 <nav class="nav" aria-label="Elsewhere">
+<a href={`mailto:${EMAIL}`}>{EMAIL}</a>
 {elsewhere.map((l) => <a href={l.href}>{l.t}</a>)}
 </nav>
 <button type="button" class="kt" data-kitty-toggle hidden>Hide the cat</button>
