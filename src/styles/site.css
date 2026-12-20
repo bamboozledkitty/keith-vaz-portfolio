@@ -107,6 +107,9 @@ a.l span{text-align:right}
 .set .r b{font-weight:500}
 .set .r i{font-style:normal;font-size:13px;line-height:24px;color:#5C6460;text-align:right}
 .set .r span{grid-column:1 / -1;font-size:15px;line-height:22px;color:#3A413D}
+.rsc{margin:48px 0 0;font-size:15px;line-height:24px;color:#5C6460}
+.rsc a{white-space:nowrap;text-underline-offset:4px}
+.rsc+.snx{margin-top:32px}
 .snx{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:56px;padding-top:16px;border-top:1px solid #1B1F1D}
 .snx a{text-decoration:none;font-size:15px;line-height:24px}
 .snx a span{display:block;font-size:13px;line-height:20px;color:#5C6460}
