@@ -28,6 +28,7 @@ function measure() {
   const mw = Math.min(colL, vw - colR);
   narrow = mw < 96; // too thin for a side view: it sits in gaps between lines instead
   K = narrow ? Math.max(.56, Math.min(.8, (mw - 2) / 30)) : Math.min(.86, (mw - 8) / 152);
+  size = narrow ? .82 : 1; // one size throughout: on a phone a little smaller, so it stays clear of the words even facing you
   BOX = Math.ceil(236 * K); dpr = Math.min(2, window.devicePixelRatio || 1);
   for (const c of [colour, lines, spare]) { const px = Math.round(BOX * dpr); if (c.width === px) continue; c.width = c.height = px; c.style.width = c.style.height = BOX + 'px'; }
   docH = document.documentElement.scrollHeight;
@@ -232,12 +233,12 @@ function step(dt) {
   else if (follows && quiet > .3 && seen) settle();
   if (toy && toy.done) { toy.step(cat, dt); if (toy.over) toy = null; }
   if (mode === 'rest') stepRest(dt); else { const g = route[0]; if (g && g.chase && !toy && Math.abs(angDiff(cat.yaw, Math.sign(g.x - X) > 0 ? 0 : PI)) < .3) toy = TOYS.roll(typeof g.chase === 'function' ? g.chase : undefined); if (toy && toy.room === 0 && !toy.done) toy.step(cat, dt); stepGo(dt); }
-  size += ((narrow && mode === 'rest' && pitch > .15 ? .8 : 1) - size) * (1 - Math.exp(-dt * 4)); // facing you in a thin margin it sits a little smaller
   cat.update(dt);
 }
 
 // ---- drawing
 function draw() {
+  if (intro) return;
   const vis = shown > .01 && (calm.matches || onScreen(60));
   const st = vis ? shown.toFixed(2) : 'no'; if (st !== drawn) { for (const c of [lines, colour]) { c.style.display = vis ? 'block' : 'none'; c.style.visibility = vis ? 'visible' : 'hidden'; c.style.opacity = vis ? st : 0; } drawn = st; }
   if (!vis) return;
@@ -257,14 +258,96 @@ function draw() {
   }
 }
 
+// ---- the way in: a light line runs in from the edge of the screen on the cat's side and, without stopping,
+// draws the cat in one stroke. Then it gets on with its day
+let intro = null, fx = null;
+let FLY = 1.6; const SKETCH = 1.9;
+function sketch() {
+  hidden = isHidden(); if (hidden || !onScreen()) return;
+  cat.flick = cat.glance = 99; for (let i = 0; i < 90; i++) cat.update(1 / 60); cat.ready && (cat.t = 0);
+  shown = 1; drawn = ''; draw();
+  const W = lines.width, H = lines.height, img = L.getImageData(0, 0, W, H), a = img.data, ink = [];
+  let mx = 0, my = 0;
+  for (let i = 0; i < W * H; i++) if (a[i * 4 + 3]) { ink.push(i); mx += i % W; my += (i / W) | 0; }
+  if (ink.length < 20) return;
+  mx /= ink.length; my /= ink.length;
+  // the line arrives from the cat's own edge of the screen, so it joins the outline at the point nearest that edge and carries straight on
+  const from = side === 'L' ? -1 : 1; let s = ink[0], best = 1e9;
+  for (const i of ink) { const f = -from * (i % W) + .25 * Math.abs(((i / W) | 0) - my); if (f < best) { best = f; s = i; } }
+  const d = new Float32Array(W * H).fill(-1), q = new Int32Array(ink.length); let h = 0, t = 0, top = 0;
+  d[s] = 0; q[t++] = s;
+  while (h < t) {
+    const i = q[h++], x = i % W, y = (i / W) | 0;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      const nx = x + dx, ny = y + dy; if ((!dx && !dy) || nx < 0 || ny < 0 || nx >= W || ny >= H) continue;
+      const j = ny * W + nx; if (!a[j * 4 + 3] || d[j] >= 0) continue;
+      d[j] = d[i] + (dx && dy ? 1.41 : 1); if (d[j] > top) top = d[j]; q[t++] = j;
+    }
+  }
+  const base = new Uint8ClampedArray(ink.length); ink.forEach((i, n) => { base[n] = a[i * 4 + 3]; });
+  intro = { img, ink, base, d, top, from, t: 0, k: 1, sx: (s % W) / dpr, sy: ((s / W) | 0) / dpr };
+  flight();
+  paintSketch(0);
+}
+// the way in, measured from where it joins the cat so it follows the cat if the page scrolls
+function flight() {
+  const r = lines.getBoundingClientRect(), ex = r.left + intro.sx, ey = r.top + intro.sy;
+  const c = canvas('kl'); c.style.position = 'fixed'; c.style.visibility = 'visible'; c.width = Math.round(vw * dpr); c.height = Math.round(innerHeight * dpr); c.style.width = vw + 'px'; c.style.height = innerHeight + 'px';
+  document.body.append(c);
+  // a shallow curve from just off the edge on the cat's side
+  const sx = intro.from > 0 ? vw - ex + 30 : -ex - 30, dip = Math.min(18, Math.abs(sx) * .03), B = [[sx, -dip * .4], [sx * .66, -dip], [sx * .3, -dip * .6], [0, 0]], pts = [], len = [0];
+  for (let i = 0; i <= 120; i++) { const u = i / 120, v = 1 - u, b = [v * v * v, 3 * v * v * u, 3 * v * u * u, u * u * u]; pts.push([0, 1].map((j) => B.reduce((t, q, k) => t + q[j] * b[k], 0))); }
+  for (let i = 1; i < pts.length; i++) len.push(len[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+  const total = len[len.length - 1];
+  FLY = clamp(total / 750, 1.1, 2);
+  // it arrives at the same speed the drawing starts at, so the run-in and the cat are one stroke
+  const D = intro.top / dpr, arrive = clamp((2.2 * D / SKETCH) * FLY / total, .15, 1.2);
+  fx = { c, x: c.getContext('2d'), pts, len, total, arrive, trail: Math.min(240, total * .45) };
+}
+function paintFx(dt) {
+  if (!fx) return;
+  const { x, pts, len, total, trail } = fx, r = lines.getBoundingClientRect(), ex = r.left + (intro ? intro.sx : fx.ex), ey = r.top + (intro ? intro.sy : fx.ey);
+  if (intro) { fx.ex = intro.sx; fx.ey = intro.sy; }
+  x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, fx.c.width, fx.c.height); x.setTransform(dpr, 0, 0, dpr, 0, 0);
+  x.strokeStyle = x.fillStyle = INK; x.lineCap = 'round';
+  const t = intro ? intro.t : FLY + SKETCH, u = clamp(t / FLY, 0, 1), m0 = 1.3, m1 = fx.arrive; // already moving as it enters, easing to the drawing's pace
+  const head = total * ((-2 * u * u * u + 3 * u * u) + m0 * (u * u * u - 2 * u * u + u) + m1 * (u * u * u - u * u));
+  const tail = head - trail * (1 - clamp((t - FLY) / .45, 0, 1)); // once it reaches the cat, the rest of the line runs in after it
+  if (head - tail > .5) {
+    for (let i = 1; i < pts.length; i++) {
+      if (len[i] < tail || len[i - 1] > head) continue;
+      const f = clamp((len[i] - tail) / trail, 0, 1);
+      x.globalAlpha = .08 + .5 * f; x.lineWidth = .25 + .85 * f; // a light, thin thread
+      x.beginPath(); x.moveTo(ex + pts[i - 1][0], ey + pts[i - 1][1]); x.lineTo(ex + pts[i][0], ey + pts[i][1]); x.stroke();
+    }
+  }
+  x.globalAlpha = 1;
+  if (!intro) endFx();
+}
+function endFx() { if (fx) fx.c.remove(); fx = null; }
+function paintSketch(dt) {
+  const { img, ink, base, d, top } = intro, a = img.data, u = clamp((intro.t - FLY) / SKETCH, 0, 1);
+  const e = 1 - Math.pow(1 - u, 2.2), pen = u > 0 ? e * (top + 4) : -9, late = clamp((u - .82) / .18, 0, 1);
+  // anything the line never reaches (a small separate mark) settles in as it finishes
+  for (let n = 0; n < ink.length; n++) { const i = ink[n], v = d[i]; a[i * 4 + 3] = base[n] * (v < 0 ? late : clamp((pen - v) / 3, 0, 1)); }
+  L.setTransform(1, 0, 0, 1, 0, 0); L.putImageData(img, 0, 0);
+  paintFx(dt);
+  if (u >= 1) {
+    intro = null; drawn = ''; draw();
+    if (act && act.name === 'sit') act.dur = Math.min(act.dur, act.t + rand(.35, .7)); // just drawn: a beat, then off it goes
+  }
+}
+
 // ---- the loop
 let raf = 0, prev = 0, manual = false;
 function frame(ts) {
   raf = 0; let dt = Math.min(.1, prev ? ts / 1000 - prev : .016);
   // sitting still or asleep needs fewer frames
   const lazy = mode === 'rest' && !toy && cat.ready && cat.t > 2.5 && shown > .99 ? (act && act.name === 'sleep' ? .06 : act && act.name === 'sit' ? .03 : 0) : 0;
-  if (dt < lazy) { schedule(); return; }
-  prev = ts / 1000; while (dt > .001) { const h = Math.min(dt, 1 / 30); step(h); dt -= h; } draw(); schedule();
+  if (intro && isHidden()) { intro = null; endFx(); drawn = ''; } // hidden mid-entrance: stop and let it fade as usual
+  if (intro) { const h = dt * intro.k; intro.t += h; prev = ts / 1000; paintSketch(h); schedule(); return; }
+  if (dt < lazy && !fx) { schedule(); return; }
+  prev = ts / 1000; const all = dt; while (dt > .001) { const h = Math.min(dt, 1 / 30); step(h); dt -= h; } draw(); paintFx(all); schedule();
 }
 function schedule() {
   if (raf || manual || document.hidden) return;
@@ -277,6 +360,7 @@ function place(yaw, p, pose) { cat.base = cat.name = pose; cat.queue = []; cat.y
 // for people who turn motion off: one still drawing of it asleep in the margin
 let placed = false;
 function still(move = true) {
+  intro = null; endFx();
   measure(); hidden = isHidden(); if (hidden) { shown = 0; drawn = ''; draw(); return; }
   if (move || !placed) { side = 'R'; X = midX(); Y = scrollPos() + vh - 24; placed = true; }
   toy = null; cat.extra = null; cat.air = 0; cat.pant = 0; cat.flick = cat.glance = 99;
@@ -302,7 +386,7 @@ function start() {
   if (document.querySelector('[data-kitty-off]')) return;
   document.body.append(colour, lines); wireSwitch(); measure(); lastSy = scrollPos();
   addEventListener('resize', () => {
-    const w = vw; measure(); drawn = '';
+    const w = vw; if ((intro || fx) && vw !== document.documentElement.clientWidth) { intro = null; endFx(); } measure(); drawn = '';
     if (calm.matches) { still(vw !== w); return; } // only a new width moves it: the iPhone address bar must not
     if (vw !== w) { X = midX(); Y = clamp(Y, scrollPos() + vh * .3, scrollPos() + vh * .84); toy = null; const p = narrow ? .2 : SIDE; place(narrow ? DOWN : side === 'R' ? PI : 0, p, 'sit'); rest(cat.yaw, p); }
     kick();
@@ -315,20 +399,17 @@ function start() {
   if (calm.addEventListener) calm.addEventListener('change', () => { if (calm.matches) { cancelAnimationFrame(raf); raf = 0; still(); } else { rest(cat.yaw, pitch); kick(); } });
   import('./cat-toybox.js').then((m) => { Object.assign(TOYS, m.BOX); }).catch(() => {}); // the rest of the toys arrive after the cat does
   nextCross = rand(8, 16);
-  if (!restore()) { // it strolls in from the edge of the screen
-    side = 'R'; const sy = scrollPos();
-    if (narrow) { X = midX(); Y = sy + vh + 70 * K; place(UP, TOP, 'stand'); } else { X = vw + 62 * K; Y = sy + vh * .62; place(PI, SIDE, 'stand'); }
-    shown = 1; lost = -4; narrow ? settle() : go([{ h: true, x: midX() + 10, y: Y, v: 95 }], () => rest(PI));
-  }
-  addEventListener('scroll', () => { lastScrollT = clock; if (!raf) kick(); }, { passive: true });
+  if (!restore()) { side = 'R'; X = midX(); Y = scrollPos() + vh * .62; const p = narrow ? .2 : SIDE, w = narrow ? DOWN : PI; place(w, p, 'sit'); rest(w, p); }
+  shown = 1; sketch(); // it is drawn in by a single line, then starts moving
+  addEventListener('scroll', () => { if (intro) intro.k = 4; lastScrollT = clock; if (!raf) kick(); }, { passive: true });
   document.addEventListener('visibilitychange', kick);
   addEventListener('pagehide', save);
   if (window.ResizeObserver) new ResizeObserver(() => { docH = document.documentElement.scrollHeight; }).observe(document.body);
   kick();
   if (demo) window.__kitty = {
-    manual(on) { manual = on; }, run(sec) { for (let t = 0; t < sec; t += 1 / 60) step(1 / 60); draw(); },
+    manual(on) { manual = on; }, sketching: () => !!intro, run(sec) { intro = null; endFx(); for (let t = 0; t < sec; t += 1 / 60) step(1 / 60); draw(); },
     play(n) { begin(n); }, toys: () => Object.keys(TOYS), bag: () => bag, tire(v) { tired = v; }, gear: () => gear, mood: () => (route[0] && route[0].mood ? route[0].mood[0] : ''), cross, settle, follow, gaps, things, cost(n = 300) { const t = performance.now(); for (let i = 0; i < n; i++) { step(1 / 60); draw(); } return (performance.now() - t) / n; },
-    state: () => ({ mode, act: act && act.name, toy: !!toy, name: cat.name, base: cat.base, X, Y, top: Y - scrollPos(), side, yaw: cat.yaw, pitch: cat.pitch, speed: cat.speed, tired, pant: cat.pant, seen: onScreen(), leg: route[0] && { ...route[0] }, legs: route.length, K, BOX, narrow, colL, colR, vw, vh, shown, lost }),
+    state: () => ({ mode, act: act && act.name, toy: !!toy, name: cat.name, base: cat.base, X, Y, top: Y - scrollPos(), side, yaw: cat.yaw, pitch: cat.pitch, speed: cat.speed, tired, pant: cat.pant, seen: onScreen(), leg: route[0] && { ...route[0] }, legs: route.length, K, BOX, narrow, colL, colR, vw, vh, shown, lost, size }),
   };
 }
 
