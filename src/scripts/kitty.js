@@ -258,9 +258,10 @@ function draw() {
   }
 }
 
-// ---- the way in: one line traces the cat's outline, then it gets on with its day
-let intro = null;
-const SKETCH = 1.9;
+// ---- the way in: a light line drifts in from the left of the screen, loops once,
+// lands on the tip of the tail and traces the cat's outline from there. Then it gets on with its day
+let intro = null, fx = null;
+const FLY = 2.5, SKETCH = 2;
 function sketch() {
   hidden = isHidden(); if (hidden || !onScreen()) return;
   cat.flick = cat.glance = 99; for (let i = 0; i < 90; i++) cat.update(1 / 60); cat.ready && (cat.t = 0);
@@ -270,7 +271,7 @@ function sketch() {
   for (let i = 0; i < W * H; i++) if (a[i * 4 + 3]) { ink.push(i); mx += i % W; my += (i / W) | 0; }
   if (ink.length < 20) return;
   mx /= ink.length; my /= ink.length;
-  // the pen starts at the point furthest out (a tail tip or an ear) and follows the line from there
+  // the line lands on the point furthest out (a tail tip or an ear) and follows the outline from there
   let s = ink[0], far = -1;
   for (const i of ink) { const dx = (i % W) - mx, dy = ((i / W) | 0) - my, f = dx * dx + dy * dy; if (f > far) { far = f; s = i; } }
   const d = new Float32Array(W * H).fill(-1), q = new Int32Array(ink.length); let h = 0, t = 0, top = 0;
@@ -284,16 +285,76 @@ function sketch() {
     }
   }
   const base = new Uint8ClampedArray(ink.length); ink.forEach((i, n) => { base[n] = a[i * 4 + 3]; });
-  intro = { img, ink, base, d, top, t: 0, k: 1 };
-  paintSketch();
+  intro = { img, ink, base, d, top, t: 0, k: 1, sx: (s % W) / dpr, sy: ((s / W) | 0) / dpr };
+  flight();
+  paintSketch(0);
 }
-function paintSketch() {
-  const { img, ink, base, d, top } = intro, a = img.data, u = Math.min(1, intro.t / SKETCH);
-  const e = u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2, pen = e * (top + 4), late = clamp((u - .82) / .18, 0, 1);
+// the flight path, measured from the landing point so it follows the cat if the page scrolls
+function flight() {
+  const r = lines.getBoundingClientRect(), ex = r.left + intro.sx, ey = r.top + intro.sy, small = vw < 600;
+  const c = canvas('kl'); c.style.position = 'fixed'; c.style.visibility = 'visible'; c.width = Math.round(vw * dpr); c.height = Math.round(innerHeight * dpr); c.style.width = vw + 'px'; c.style.height = innerHeight + 'px';
+  document.body.append(c);
+  // it drifts in from the left edge at about the cat's height, then glides right to land
+  const sx = -ex - 40, R = small ? 16 : 26, lift = small ? 26 : 44;
+  const B = [[sx, -lift * .6], [sx * .62, -lift * 1.5], [sx * .28, lift * .7], [0, 0]];
+  const pts = [], len = [0];
+  for (let k = 0; k <= 260; k++) {
+    const u = k / 260, v = 1 - u, b = [v * v * v, 3 * v * v * u, 3 * v * u * u, u * u * u];
+    let x = 0, y = 0; for (let j = 0; j < 4; j++) { x += B[j][0] * b[j]; y += B[j][1] * b[j]; }
+    // one soft loop part way along, added on top of the swoop so it stays one fluid stroke
+    const w = clamp((u - .5) / .26, 0, 1), th = 2 * PI * (w * w * (3 - 2 * w)), fade = Math.sin(PI * w);
+    x += R * Math.sin(th) * (.6 + .4 * fade); y += -R * (1 - Math.cos(th)) * (.6 + .4 * fade);
+    // and a gentle sway, like something carried on air, that settles as it lands
+    const sway = Math.sin(u * 9) * 7 * (1 - u) * (1 - u); x += sway * .4; y += sway;
+    pts.push([x, y]);
+  }
+  for (let i = 1; i < pts.length; i++) len.push(len[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+  // friction: it drags through the bends and flows on the open stretches, so the speed keeps changing like a real flick of a pen
+  const bend = pts.map((p, i) => { if (!i || i === pts.length - 1) return 0; const a = Math.atan2(p[1] - pts[i - 1][1], p[0] - pts[i - 1][0]), b = Math.atan2(pts[i + 1][1] - p[1], pts[i + 1][0] - p[0]); return Math.abs(angDiff(a, b)) / Math.max(.5, len[i] - len[i - 1]); });
+  const tm = [0]; for (let i = 1; i < pts.length; i++) { let c = 0, n = 0; for (let j = Math.max(1, i - 6); j <= Math.min(pts.length - 2, i + 6); j++) { c += bend[j]; n++; } tm.push(tm[i - 1] + (len[i] - len[i - 1]) * (1 + 26 * c / Math.max(1, n))); }
+  fx = { c, x: c.getContext('2d'), pts, len, tm, total: len[len.length - 1], trail: small ? 120 : 200 };
+}
+function alongTime(e) { // how far along the path the head is, once the bends have slowed it
+  const { tm, len } = fx, T = e * tm[tm.length - 1]; let lo = 1, hi = tm.length - 1;
+  while (lo < hi) { const m = (lo + hi) >> 1; if (tm[m] < T) lo = m + 1; else hi = m; }
+  const k = (T - tm[lo - 1]) / Math.max(1e-6, tm[lo] - tm[lo - 1]); return len[lo - 1] + clamp(k, 0, 1) * (len[lo] - len[lo - 1]);
+}
+function paintFx(dt) {
+  if (!fx) return;
+  const { x, pts, len, total, trail } = fx, r = lines.getBoundingClientRect(), ex = r.left + (intro ? intro.sx : fx.ex), ey = r.top + (intro ? intro.sy : fx.ey);
+  if (intro) { fx.ex = intro.sx; fx.ey = intro.sy; }
+  x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, fx.c.width, fx.c.height); x.setTransform(dpr, 0, 0, dpr, 0, 0);
+  x.strokeStyle = x.fillStyle = INK; x.lineCap = 'round';
+  const t = intro ? intro.t : FLY + SKETCH, u = clamp(t / FLY, 0, 1), e = .4 * (1 - Math.cos(PI * u)) / 2 + .6 * (1 - Math.pow(1 - u, 2.6)), head = alongTime(e); // glides in, then slows as if against air
+  const tail = head - trail * (1 - clamp((t - FLY) / .5, 0, 1)); // after landing the trail runs into the cat
+  if (head - tail > .5) {
+    for (let i = 1; i < pts.length; i++) {
+      if (len[i] < tail || len[i - 1] > head) continue;
+      const f = clamp((len[i] - tail) / trail, 0, 1);
+      x.globalAlpha = .08 + .5 * f; x.lineWidth = .25 + .85 * f; // a light, thin thread
+      x.beginPath(); x.moveTo(ex + pts[i - 1][0], ey + pts[i - 1][1]); x.lineTo(ex + pts[i][0], ey + pts[i][1]); x.stroke();
+    }
+    if (u < 1) { let i = 1; while (i < pts.length - 1 && len[i] < head) i++;
+      const hx = ex + pts[i][0], hy = ey + pts[i][1];
+      const glow = 1 + .25 * Math.sin(t * 11);
+      for (const [rr, aa] of [[6, .05], [4, .1], [2.4, .22]]) { x.globalAlpha = aa; x.beginPath(); x.arc(hx, hy, rr * glow, 0, 2 * PI); x.fill(); }
+      x.globalAlpha = .7; x.beginPath(); x.arc(hx, hy, 1.2, 0, 2 * PI); x.fill();
+    }
+  }
+  x.globalAlpha = 1;
+  if (!intro) endFx();
+}
+function endFx() { if (fx) fx.c.remove(); fx = null; }
+function paintSketch(dt) {
+  const { img, ink, base, d, top } = intro, a = img.data, u = clamp((intro.t - FLY) / SKETCH, 0, 1);
+  const e = .45 * (u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2) + .55 * (1 - Math.pow(1 - u, 2.4)), pen = u > 0 ? e * (top + 4) : -9, late = clamp((u - .82) / .18, 0, 1);
   // anything the line never reaches (a small separate mark) settles in as it finishes
   for (let n = 0; n < ink.length; n++) { const i = ink[n], v = d[i]; a[i * 4 + 3] = base[n] * (v < 0 ? late : clamp((pen - v) / 3, 0, 1)); }
   L.setTransform(1, 0, 0, 1, 0, 0); L.putImageData(img, 0, 0);
-  if (u >= 1) { intro = null; drawn = ''; draw(); }
+  paintFx(dt);
+  if (u >= 1) {
+    intro = null; drawn = ''; draw();
+  }
 }
 
 // ---- the loop
@@ -302,9 +363,10 @@ function frame(ts) {
   raf = 0; let dt = Math.min(.1, prev ? ts / 1000 - prev : .016);
   // sitting still or asleep needs fewer frames
   const lazy = mode === 'rest' && !toy && cat.ready && cat.t > 2.5 && shown > .99 ? (act && act.name === 'sleep' ? .06 : act && act.name === 'sit' ? .03 : 0) : 0;
-  if (intro) { intro.t += dt * intro.k; prev = ts / 1000; paintSketch(); schedule(); return; }
-  if (dt < lazy) { schedule(); return; }
-  prev = ts / 1000; while (dt > .001) { const h = Math.min(dt, 1 / 30); step(h); dt -= h; } draw(); schedule();
+  if (intro && isHidden()) { intro = null; endFx(); drawn = ''; } // hidden mid-entrance: stop and let it fade as usual
+  if (intro) { const h = dt * intro.k; intro.t += h; prev = ts / 1000; paintSketch(h); schedule(); return; }
+  if (dt < lazy && !fx) { schedule(); return; }
+  prev = ts / 1000; const all = dt; while (dt > .001) { const h = Math.min(dt, 1 / 30); step(h); dt -= h; } draw(); paintFx(all); schedule();
 }
 function schedule() {
   if (raf || manual || document.hidden) return;
@@ -317,6 +379,7 @@ function place(yaw, p, pose) { cat.base = cat.name = pose; cat.queue = []; cat.y
 // for people who turn motion off: one still drawing of it asleep in the margin
 let placed = false;
 function still(move = true) {
+  intro = null; endFx();
   measure(); hidden = isHidden(); if (hidden) { shown = 0; drawn = ''; draw(); return; }
   if (move || !placed) { side = 'R'; X = midX(); Y = scrollPos() + vh - 24; placed = true; }
   toy = null; cat.extra = null; cat.air = 0; cat.pant = 0; cat.flick = cat.glance = 99;
@@ -342,7 +405,7 @@ function start() {
   if (document.querySelector('[data-kitty-off]')) return;
   document.body.append(colour, lines); wireSwitch(); measure(); lastSy = scrollPos();
   addEventListener('resize', () => {
-    const w = vw; if (intro && vw !== document.documentElement.clientWidth) intro = null; measure(); drawn = '';
+    const w = vw; if ((intro || fx) && vw !== document.documentElement.clientWidth) { intro = null; endFx(); } measure(); drawn = '';
     if (calm.matches) { still(vw !== w); return; } // only a new width moves it: the iPhone address bar must not
     if (vw !== w) { X = midX(); Y = clamp(Y, scrollPos() + vh * .3, scrollPos() + vh * .84); toy = null; const p = narrow ? .2 : SIDE; place(narrow ? DOWN : side === 'R' ? PI : 0, p, 'sit'); rest(cat.yaw, p); }
     kick();
@@ -363,7 +426,7 @@ function start() {
   if (window.ResizeObserver) new ResizeObserver(() => { docH = document.documentElement.scrollHeight; }).observe(document.body);
   kick();
   if (demo) window.__kitty = {
-    manual(on) { manual = on; }, sketching: () => !!intro, run(sec) { intro = null; for (let t = 0; t < sec; t += 1 / 60) step(1 / 60); draw(); },
+    manual(on) { manual = on; }, sketching: () => !!intro, run(sec) { intro = null; endFx(); for (let t = 0; t < sec; t += 1 / 60) step(1 / 60); draw(); },
     play(n) { begin(n); }, toys: () => Object.keys(TOYS), bag: () => bag, tire(v) { tired = v; }, gear: () => gear, mood: () => (route[0] && route[0].mood ? route[0].mood[0] : ''), cross, settle, follow, gaps, things, cost(n = 300) { const t = performance.now(); for (let i = 0; i < n; i++) { step(1 / 60); draw(); } return (performance.now() - t) / n; },
     state: () => ({ mode, act: act && act.name, toy: !!toy, name: cat.name, base: cat.base, X, Y, top: Y - scrollPos(), side, yaw: cat.yaw, pitch: cat.pitch, speed: cat.speed, tired, pant: cat.pant, seen: onScreen(), leg: route[0] && { ...route[0] }, legs: route.length, K, BOX, narrow, colL, colR, vw, vh, shown, lost }),
   };
