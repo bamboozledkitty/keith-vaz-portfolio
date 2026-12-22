@@ -4,7 +4,7 @@ import { elsewhere, EMAIL } from '../data/site.js';
 <footer id="contact" class="ft">
 <p class="big">Reach out to me on</p>
 <nav class="nav" aria-label="Elsewhere">
-<a href={`mailto:${EMAIL}`}>{EMAIL}</a>
+<span class="em"><a href={`mailto:${EMAIL}`}>{EMAIL}</a><button type="button" class="cp" data-copy={EMAIL} aria-label="Copy email address">Copy</button></span>
 {elsewhere.map((l) => <a href={l.href}>{l.t}</a>)}
 </nav>
 <button type="button" class="kt" data-kitty-toggle hidden>Hide the cat</button>

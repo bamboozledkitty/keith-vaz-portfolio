@@ -104,7 +104,7 @@ function openFigure(img) {
   if (!reduce.matches) {
     const to = big.getBoundingClientRect(), s = from.width / to.width;
     big.animate([{ transform: `translate(${from.left - to.left}px,${from.top - to.top}px) scale(${s})`, transformOrigin: '0 0' }, { transform: 'none', transformOrigin: '0 0' }], { duration: 280, easing: 'cubic-bezier(.2,.8,.2,1)' });
-    box.animate([{ backgroundColor: 'rgba(255,255,255,0)' }, { backgroundColor: 'rgba(255,255,255,1)' }], { duration: 200, easing: 'ease-out' });
+    box.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out', pseudoElement: '::before' });
     box.querySelector('.fxb').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, delay: 80, fill: 'backwards' });
   }
 }
@@ -120,7 +120,7 @@ function closeFigure() {
     const a = inView
       ? big.animate([{ transform: 'none', transformOrigin: '0 0' }, { transform: `translate(${from.left - to.left}px,${from.top - to.top}px) scale(${from.width / to.width})`, transformOrigin: '0 0' }], { duration: 220, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' })
       : big.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, fill: 'forwards' });
-    box.animate([{ backgroundColor: 'rgba(255,255,255,1)' }, { backgroundColor: 'rgba(255,255,255,0)' }], { duration: 220, fill: 'forwards' });
+    box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: 'forwards', pseudoElement: '::before' });
     box.querySelector('.fxb').animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120, fill: 'forwards' });
     a.finished.then(done, done);
   }
@@ -139,6 +139,20 @@ document.addEventListener('keydown', (e) => {
   }
   if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches(FIG)) { e.preventDefault(); openFigure(e.target); }
 }, true);
+
+// ---------- the email address can be copied, for laptops with no mail app set up
+let said = null;
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest && e.target.closest('button.cp[data-copy]');
+  if (!b) return;
+  try { await navigator.clipboard.writeText(b.dataset.copy); } catch (err) {
+    const t = document.createElement('textarea'); t.value = b.dataset.copy; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); } catch (x) {} t.remove(); b.focus();
+  }
+  if (!said) { said = document.createElement('span'); said.className = 'sr'; said.setAttribute('role', 'status'); document.body.appendChild(said); }
+  said.textContent = ''; requestAnimationFrame(() => { said.textContent = 'Email address copied'; });
+  b.textContent = 'Copied'; b.classList.add('ok');
+  clearTimeout(b._t); b._t = setTimeout(() => { b.textContent = 'Copy'; b.classList.remove('ok'); }, 1600);
+});
 
 // ---------- wire up the page, and each sheet as it arrives
 function ready(root) { fadeIn(root); covers(root); figures(root); }

@@ -116,7 +116,7 @@ const X_ICON = '<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stro
 function skeleton(card) {
   const l = document.createElement('div');
   l.className = 'layer';
-  l.innerHTML = `<a class="scrim" data-closer aria-label="Close write-up" tabindex="-1"></a><aside class="rs" role="dialog" aria-modal="true" aria-labelledby="cs-title" aria-busy="true" tabindex="-1" data-close="${base.path}"><div class="rsh"><span>Work</span><a class="x" data-closer aria-label="Close">${X_ICON}</a></div><div class="rsb"><h1 class="st" id="cs-title"></h1><div class="skl" aria-hidden="true"><i></i><i></i><i></i></div></div></aside>`;
+  l.innerHTML = `<a class="scrim" data-closer aria-label="Close write-up" tabindex="-1"></a><div class="rs" role="dialog" aria-modal="true" aria-labelledby="cs-title" aria-busy="true" tabindex="-1" data-close="${base.path}"><div class="rsh"><span>Work</span><a class="x" data-closer aria-label="Close">${X_ICON}</a></div><main class="rsb"><h1 class="st" id="cs-title"></h1><div class="skl" aria-hidden="true"><i></i><i></i><i></i></div></main></div>`;
   l.querySelector('.st').textContent = (card.querySelector('.t') || card).textContent;
   const pic = card.querySelector('picture');
   if (pic) { const c = document.importNode(pic, true); c.querySelectorAll('canvas').forEach((n) => n.remove()); const i = c.querySelector('img'); if (i) { i.className = 'scov'; i.removeAttribute('loading'); } l.querySelector('.rsb').appendChild(c); }

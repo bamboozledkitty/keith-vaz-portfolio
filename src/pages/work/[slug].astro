@@ -24,16 +24,16 @@ const description = plain.length <= 200 ? plain : plain.slice(0, 200).replace(/\
 <div class="pg" data-base="/work/" data-base-title="Work · Keith Vaz">
 <div class="bgp" aria-hidden="true" inert><WorkMain bg /></div>
 <a class="scrim" href="/work/" data-closer aria-label="Close write-up" tabindex="-1"></a>
-<aside class="rs" role="dialog" aria-modal="true" aria-labelledby="cs-title" tabindex="-1" data-close="/work/">
+<div class="rs" role="dialog" aria-modal="true" aria-labelledby="cs-title" tabindex="-1" data-close="/work/">
 <div class="rsh"><span>Work</span><a class="x" href="/work/" data-closer aria-label="Close"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"></path></svg></a></div>
-<div class="rsb">
+<main class="rsb">
 <article set:html={body} />
-<p class="rsc">Want to talk about this? Write to me at <a href={`mailto:${EMAIL}`}>{EMAIL}</a></p>
+<p class="rsc">Want to talk about this? Write to me at <a href={`mailto:${EMAIL}`}>{EMAIL}</a> <button type="button" class="cp" data-copy={EMAIL} aria-label="Copy email address">Copy</button></p>
 <nav class="snx" aria-label="More write-ups">
 {prev ? <a href={`/work/${prev.slug}/`}><span>Previous</span>{prev.title}</a> : <span></span>}
 <div class="nxw">{next ? <a class="r" href={`/work/${next.slug}/`}><span>Next</span>{next.title}</a> : <a class="r" href="/work/"><span>Next</span>Back to all work</a>}</div>
 </nav>
+</main>
 </div>
-</aside>
 </div>
 </Base>

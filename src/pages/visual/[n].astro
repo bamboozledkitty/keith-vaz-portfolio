@@ -13,9 +13,9 @@ const next = `/visual/${((i + 1) % total) + 1}/`;
 ---
 <Base title="Visual design" description={s.caption}>
 <div class="pg">
-<div class="wrap" role="dialog" aria-label="Visual design viewer" tabindex="-1" data-close="/#visual-design" data-arrows data-prev={prev} data-next={next}>
+<div class="wrap" role="dialog" aria-labelledby="vw-t" tabindex="-1" data-close="/#visual-design" data-arrows data-prev={prev} data-next={next}>
 <div class="vbar">
-<span>Visual design, {i + 1} of {total}</span>
+<h1 class="vh" id="vw-t">Visual design, {i + 1} of {total}</h1>
 <a class="btn" href="/#visual-design" data-closer>Close</a>
 </div>
 <Fragment set:html={picture(s.pic, { alt: s.alt, cls: 'vimg', eager: true, sizes: '(max-width: 1024px) calc(100vw - 40px), 960px' })} />
