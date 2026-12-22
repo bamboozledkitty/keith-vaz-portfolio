@@ -34,7 +34,7 @@ const standalone = !bgp && pg && pg.querySelector(':scope > [data-close]'); // v
 if (bgp) {
   base = { path: pg.dataset.base || '/', title: pg.dataset.baseTitle || document.title };
   layer = document.createElement('div');
-  layer.className = 'layer';
+  layer.className = 'layer calm'; // already on screen: moving it must not slide it in again
   pg.querySelectorAll(':scope > .scrim, :scope > [data-close]').forEach((n) => layer.appendChild(n));
   document.body.appendChild(layer);
   panel = layer.querySelector('[data-close]');

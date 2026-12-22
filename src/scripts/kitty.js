@@ -364,7 +364,12 @@ function still(move = true) {
   measure(); hidden = isHidden(); if (hidden) { shown = 0; drawn = ''; draw(); return; }
   if (move || !placed) { side = 'R'; X = midX(); Y = scrollPos() + vh - 24; placed = true; }
   toy = null; cat.extra = null; cat.air = 0; cat.pant = 0; cat.flick = cat.glance = 99;
-  size = narrow ? .8 : 1; place(narrow ? DOWN : PI, narrow ? .25 : SIDE, 'sleep'); pitch = cat.pitch; for (let i = 0; i < 90; i++) cat.update(1 / 60); cat.ready && (cat.t = 0); shown = 1; drawn = ''; draw();
+  size = narrow ? .8 : 1;
+  // a thin margin shows it from the front, which reads as an egg with ears when it is still: nap side-on in an empty gap if there is one
+  let gap = null;
+  if (narrow) { const w = 64 * K, x = vw - 60 * K - 2, fl = gaps(x - w, vw, .45, .94); if (fl.length) { const want = scrollPos() + vh - 24; gap = { x, y: fl.reduce((a, b) => (Math.abs(b - want) < Math.abs(a - want) ? b : a)) }; } }
+  if (gap) { X = gap.x; Y = gap.y; place(PI, SIDE, 'sleep'); } else place(narrow ? DOWN : PI, narrow ? .25 : SIDE, 'sleep');
+  pitch = cat.pitch; for (let i = 0; i < 90; i++) cat.update(1 / 60); cat.ready && (cat.t = 0); shown = 1; drawn = ''; draw();
 }
 let labels = [];
 // the choice can change in another tab, or on a page you then come back from

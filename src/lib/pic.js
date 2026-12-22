@@ -15,13 +15,21 @@ export function picture(name, { alt = '', sizes = '100vw', eager = false, cls = 
 }
 
 // Write-up text keeps pictures as <img data-pic="name" alt="..." ...>.
+// Screenshots whose files carry their own rounded corners on black: the frame rounds a
+// little more than the file, so no black shows at the corners. The pictures stay as they are.
+const ROUNDER = { 'unified-accounts-3': 'rr16' };
+for (const n of [3, 4, 5, 6, 7, 8, 9, 11, 12, 13, 14]) ROUNDER[`unified-accounts-${n}`] ||= 'rr8';
+for (const n of ['accessibility-menu-2', 'accessibility-menu-3', 'accessibility-menu-4', 'design-patterns-3']) ROUNDER[n] = 'rr8';
+
 export function expandPictures(html) {
+  // Wide diagrams scroll sideways on phones: let a keyboard reach them too
+  html = html.replace(/<div class="dsc">/g, '<div class="dsc" tabindex="0">');
   // Pictures side by side get a half-width size hint
   html = html.replace(/<div class="pair">[\s\S]*?<\/div>/g, (blk) => blk.replace(/data-pic=/g, 'data-half data-pic='));
   return html.replace(/<img ([^>]*?)data-pic="([^"]+)"([^>]*)>/g, (m, a, name, b) => {
     const attrs = a + b;
     const alt = (attrs.match(/alt="([^"]*)"/) || [])[1] || '';
-    const cls = (attrs.match(/class="([^"]*)"/) || [])[1] || '';
+    const cls = [(attrs.match(/class="([^"]*)"/) || [])[1] || '', ROUNDER[name] || ''].filter(Boolean).join(' ');
     const style = (attrs.match(/style="([^"]*)"/) || [])[1] || '';
     const isCover = cls.includes('scov');
     const half = attrs.includes('data-half');

@@ -611,6 +611,7 @@
   "w": 3200,
   "h": 1520,
   "animated": false,
+  "hash": "b2e57781eca9b472",
   "files": [
    {
     "file": "fig-impact-efficiency-480.avif",
@@ -642,13 +643,13 @@
     "w": 1600,
     "fmt": "webp"
    }
-  ],
-  "hash": "1a9795e4fd179e67"
+  ]
  },
  "fig-impact-hex-cost": {
   "w": 3200,
   "h": 2000,
   "animated": false,
+  "hash": "116f7660d262c4b3",
   "files": [
    {
     "file": "fig-impact-hex-cost-480.avif",
@@ -680,8 +681,7 @@
     "w": 1600,
     "fmt": "webp"
    }
-  ],
-  "hash": "c8505f02743124c4"
+  ]
  },
  "fig-impact-showing": {
   "w": 3200,

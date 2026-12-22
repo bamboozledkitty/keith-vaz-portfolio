@@ -64,6 +64,9 @@ a.l span{text-align:right}
 .vbar{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px 0;font-size:15px}
 .btn{display:inline-flex;align-items:center;min-height:44px;box-sizing:border-box;padding:0 18px;border:1px solid #1B1F1D;border-radius:999px;text-decoration:none;font-size:15px;font-weight:500;background:#fff}
 .vimg{display:block;width:100%;max-width:960px;margin:16px auto 0;aspect-ratio:4/3;object-fit:cover;border-radius:4px;background:#F5F1EC}
+[data-arrows]{--vw:min(100%,960px,max(240px,calc((100dvh - 210px) * 4 / 3)))}
+[data-arrows] .vimg{width:var(--vw);max-width:none}
+[data-arrows] .vcap{width:var(--vw);max-width:none;box-sizing:border-box}
 .vcap{max-width:960px;margin:20px auto 0;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px}
 .vcap p{margin:0;font-size:15px;color:#5C6460}
 .vcap nav{display:flex;gap:8px}
@@ -89,6 +92,8 @@ a.l span{text-align:right}
 .sp .h3{margin:32px 0 12px}
 .fig{margin:8px 0 24px}
 .fig img{display:block;width:100%;height:auto;border-radius:4px;background:#F5F1EC}
+.fig img.rr8{border-radius:8px}
+.fig img.rr16{border-radius:16px}
 .fig.gif img{width:280px;margin:0 auto}
 .fig figcaption{margin-top:8px;font-size:15px;line-height:24px;color:#5C6460}
 .pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin:8px 0 24px}
@@ -140,11 +145,17 @@ body.sheet-open{overflow:hidden}
 /* in-page viewer and closing motion */
 .vov{position:fixed;inset:0;z-index:12;background:#fff;overflow-y:auto;overscroll-behavior:contain}
 .vov:focus,.vov [data-close]:focus{outline:none}
-@media (prefers-reduced-motion: no-preference){.vov{animation:fade 200ms ease-out}.layer.out .rs,.layer.out .bsh{animation:slide 200ms cubic-bezier(.4,0,1,1) reverse forwards}.layer.out .scrim,.layer.out.vov{animation:fade 200ms ease-in reverse forwards}}
+@media (prefers-reduced-motion: no-preference){.vov{animation:fade 200ms ease-out}.layer.out .rs,.layer.out .bsh{animation:slideOut 200ms cubic-bezier(.4,0,1,1) forwards}.layer.out .scrim,.layer.out.vov{animation:fadeOut 200ms ease-in forwards}}
 .layer.out{pointer-events:none}
 @keyframes slide{from{transform:translateX(100%)}}
 @keyframes rise{from{transform:translateY(100%)}}
 @keyframes fade{from{opacity:0}}
+/* closing has its own names: reusing the opening ones counts as already played, so nothing moved */
+@keyframes slideOut{to{transform:translateX(100%)}}
+@keyframes riseOut{to{transform:translateY(100%)}}
+@keyframes fadeOut{to{opacity:0}}
+/* a write-up opened straight from a link is already open: no slide in */
+.pg>.scrim,.pg>.rs,.pg>.bsh{animation:none}
 .btn:hover{border-color:#8C4A26}
 .btn[aria-disabled="true"]{opacity:.4;pointer-events:none}
 
@@ -182,7 +193,7 @@ body.sheet-open{overflow:hidden}
 .lhd{padding:12px 8px 8px 20px}
 .lbody{padding:0 20px 20px}
 .rs{left:0;top:56px;width:auto;border-radius:16px 16px 0 0;box-shadow:0 -16px 48px rgba(27,31,29,0.18)}
-@media (prefers-reduced-motion: no-preference){.rs,.layer.out .rs{animation-name:rise}}
+@media (prefers-reduced-motion: no-preference){.rs{animation-name:rise}.layer.out .rs{animation-name:riseOut}}
 .rsh{padding:8px 8px 8px 20px;border-radius:16px 16px 0 0}
 .bsh{left:0;width:auto}
 }
@@ -203,9 +214,18 @@ a:active{opacity:.72}
 [data-arrows]{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;box-sizing:border-box}
 [data-arrows] picture{margin-top:auto}
 [data-arrows] .vcap{margin-bottom:auto}
+/* a phone on its side: picture on the left, caption and buttons beside it, all on one screen */
+@media (max-height:500px) and (orientation:landscape){
+[data-arrows]{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);column-gap:24px;padding-bottom:12px;--vw:min(60vw,calc((100dvh - 92px) * 4 / 3))}
+[data-arrows] .vbar{grid-column:1 / -1;padding:12px 0}
+[data-arrows] picture{margin:0;align-self:start}
+[data-arrows] .vimg{margin:0}
+[data-arrows] .vcap{width:auto;margin:0;align-self:end;grid-template-columns:minmax(0,1fr);row-gap:12px}
+[data-arrows] .vcap nav{justify-self:start}
+}
 .layer.swiped.out .rs{animation:none}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-@media (prefers-reduced-motion: reduce){.cs img,.imgs img{transition:none}}
+@media (prefers-reduced-motion: reduce){.cs img,.imgs img{transition:none}.cs:hover img,.imgs a:hover img{transform:none}}
 @media (max-width:700px){
 .hd{column-gap:16px}
 .nav{gap:0 16px}
@@ -236,7 +256,8 @@ div.l i{grid-row:2;grid-column:1 / -1}
 /* Redrawn diagrams: on phones they keep a readable size and scroll sideways */
 .dsc img{display:block;width:100%;height:auto;border-radius:4px;background:#1E1A17}
 @media (max-width:700px){
-.dsc{overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;border-radius:4px;scrollbar-width:thin}
+.dsc{overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;border-radius:4px;scrollbar-width:thin;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+.dsc:focus-visible{outline:2px solid #8C4A26;outline-offset:3px}
 .dsc img{width:640px;max-width:none}
 }
 
