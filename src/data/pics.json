@@ -307,6 +307,7 @@
   "w": 2400,
   "h": 1260,
   "animated": false,
+  "hash": "2ab50b5140dd2925",
   "files": [
    {
     "file": "cover-patterns-480.avif",
@@ -338,8 +339,7 @@
     "w": 1600,
     "fmt": "webp"
    }
-  ],
-  "hash": "3781c32c5b7d4605"
+  ]
  },
  "cover-permissions": {
   "w": 2400,

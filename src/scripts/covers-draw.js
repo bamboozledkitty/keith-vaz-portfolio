@@ -51,7 +51,7 @@ a11y:[2200,(x,t)=>{ // each setting gets switched, and the text answers the slid
   ln(x,[[472,y-32],[728,y-32]],'#3A332E');tx(x,n,472,y+9,22,C.tx,'left');rr(x,672,y-16,56,32,16,0,C.ln);x.globalAlpha=v;rr(x,672,y-16,56,32,16,0,C.ac);x.globalAlpha=1;dot(x,688+24*v,y,12,C.tx)});
  ln(x,[[472,432],[728,432]],'#3A332E');tx(x,'Text size',472,473,22+9*s,C.tx,'left');ln(x,[[484,518],[716,518]],C.ln);for(let i=0;i<5;i++)dot(x,484+i*58,518,4,C.mid);const p=600+116*s;ln(x,[[484,518],[p,518]],C.ac);dot(x,p,518,13,C.ac)}],
 patterns:[2000,(x,t)=>{ // a flow marches, a component opens, steps complete
- const on=t>0&&t<1;tx(x,'Behavioural',96,213,28,C.tx,'left');tx(x,'A flow or a concept',96,436,22,C.mid,'left');tx(x,'Simple',456,213,28,C.tx,'left');tx(x,'Complex',816,213,28,C.tx,'left');tx(x,'Several steps',816,436,22,C.mid,'left');
+ const on=t>0&&t<1;tx(x,'Behavioral',96,213,28,C.tx,'left');tx(x,'A flow or a concept',96,436,22,C.mid,'left');tx(x,'Simple',456,213,28,C.tx,'left');tx(x,'Complex',816,213,28,C.tx,'left');tx(x,'Several steps',816,436,22,C.mid,'left');
  x.setLineDash([2,12]);x.lineDashOffset=on?-io(t)*140:0;rr(x,96,248,288,140,16,on&&t<.4?C.ac:C.ln);x.setLineDash([]);x.lineDashOffset=0;
  const o=on?io(seg(t,.22,.4))*(1-io(seg(t,.68,.86))):0;x.globalAlpha=1-o;tx(x,'One component',456,436,22,C.mid,'left');x.globalAlpha=1;rr(x,456,248,288,140+90*o,16,C.ln);rr(x,488,294-24*o,224,48,24,o>.1?C.ac:C.mid);
  x.save();x.translate(690,316-24*o);x.rotate(Math.PI*o);ln(x,[[-8,-4],[0,4],[8,-4]],C.mid);x.restore();for(let i=0;i<3;i++){x.globalAlpha=cl(o*3-i*.6);rr(x,496,340+i*38,150-i*26,12,6,0,C.ln);x.globalAlpha=1}
