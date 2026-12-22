@@ -3,6 +3,7 @@ import Header from './Header.astro';
 import Footer from './Footer.astro';
 import { SITE, intro, cases, workLede, writing, writingLede, projects, speaking, experience, stills } from '../data/site.js';
 import { picture } from '../lib/pic.js';
+import { extTitle } from '../lib/ext.js';
 const { bg = false } = Astro.props;
 ---
 <div class="wrap">
@@ -23,19 +24,19 @@ const { bg = false } = Astro.props;
 <div class="cell">
 <h2 class="h2">Writing</h2>
 <p class="sub">{writingLede}</p>
-{writing.slice(0, 4).map((w) => <a class="l" href={w.href}>{w.t}</a>)}
+{writing.slice(0, 4).map((w) => <a class="l" href={w.href}><span class="lt" set:html={extTitle(w.t)} /></a>)}
 <a class="l all" href="/writing/">All {writing.length} essays</a>
 </div>
 <div class="cell">
 <h2 class="h2">Building</h2>
 <p class="sub">Apps, plugins and tools I’ve built and shared</p>
-{projects.filter((p) => p.home).map((p) => <a class="l" href={p.href}>{p.n}<span>{p.k}</span></a>)}
+{projects.filter((p) => p.home).map((p) => <a class="l" href={p.href}><span class="lt" set:html={extTitle(p.n)} /><span>{p.k}</span></a>)}
 <a class="l all" href="/projects/">All {projects.length} projects</a>
 </div>
 <div class="cell">
 <h2 class="h2">Speaking and mentoring</h2>
 <p class="sub">Talks at Figma Config and design meetups, and mentoring on ADPList</p>
-{speaking.map((s) => <a class="l" href={s.href}>{s.t}<span>{s.when}</span></a>)}
+{speaking.map((s) => <a class="l" href={s.href}><span class="lt" set:html={extTitle(s.t)} /><span>{s.when}</span></a>)}
 </div>
 </section>
 <section style="margin-top: 40px">

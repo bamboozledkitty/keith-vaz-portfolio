@@ -1,4 +1,5 @@
 ---
+import { extTitle } from '../../lib/ext.js';
 import Base from '../../layouts/Base.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
@@ -13,7 +14,7 @@ import { writing, writingLede } from '../../data/site.js';
 <p class="lede">{writingLede}.</p>
 </section>
 <section class="list" aria-label="Essays">
-{writing.map((w) => <a class="w" href={w.href}><span class="t">{w.t}</span><span class="m">{w.where}</span></a>)}
+{writing.map((w) => <a class="w" href={w.href}><span class="t" set:html={extTitle(w.t)} /><span class="m">{w.where}</span></a>)}
 </section>
 </main>
 <Footer />

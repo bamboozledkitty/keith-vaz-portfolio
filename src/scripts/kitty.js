@@ -342,8 +342,8 @@ function paintSketch(dt) {
 let raf = 0, prev = 0, manual = false;
 function frame(ts) {
   raf = 0; let dt = Math.min(.1, prev ? ts / 1000 - prev : .016);
-  // sitting still or asleep needs fewer frames
-  const lazy = mode === 'rest' && !toy && cat.ready && cat.t > 2.5 && shown > .99 ? (act && act.name === 'sleep' ? .06 : act && act.name === 'sit' ? .03 : 0) : 0;
+  // sitting still or asleep needs fewer frames: about 16 a second sitting, 8 asleep
+  const lazy = mode === 'rest' && !toy && cat.ready && cat.t > 2.5 && shown > .99 ? (act && act.name === 'sleep' ? .12 : act && act.name === 'sit' ? .06 : 0) : 0;
   if (intro && isHidden()) { intro = null; endFx(); drawn = ''; } // hidden mid-entrance: stop and let it fade as usual
   if (intro) { const h = dt * intro.k; intro.t += h; prev = ts / 1000; paintSketch(h); schedule(); return; }
   if (dt < lazy && !fx) { schedule(); return; }
@@ -405,7 +405,9 @@ function start() {
   import('./cat-toybox.js').then((m) => { Object.assign(TOYS, m.BOX); }).catch(() => {}); // the rest of the toys arrive after the cat does
   nextCross = rand(8, 16);
   if (!restore()) { side = 'R'; X = midX(); Y = scrollPos() + vh * .62; const p = narrow ? .2 : SIDE, w = narrow ? DOWN : PI; place(w, p, 'sit'); rest(w, p); }
-  shown = 1; sketch(); // it is drawn in by a single line, then starts moving
+  // it is drawn in by a single line on the first page of a visit, then starts moving; after that it is already where you left it
+  let drew = false; try { drew = sessionStorage.getItem('kitty-drawn') === '1'; } catch (e) {}
+  shown = 1; if (!drew) { sketch(); if (intro) try { sessionStorage.setItem('kitty-drawn', '1'); } catch (e) {} }
   addEventListener('scroll', () => { if (intro) intro.k = 4; lastScrollT = clock; if (!raf) kick(); }, { passive: true });
   document.addEventListener('visibilitychange', kick);
   addEventListener('pagehide', save);

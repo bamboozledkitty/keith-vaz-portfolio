@@ -1,4 +1,5 @@
 ---
+import { extTitle } from '../../lib/ext.js';
 import Base from '../../layouts/Base.astro';
 import HomeMain from '../../components/HomeMain.astro';
 import { projects, githubAll } from '../../data/site.js';
@@ -10,7 +11,7 @@ import { projects, githubAll } from '../../data/site.js';
 <aside class="bsh" role="dialog" aria-modal="true" aria-labelledby="bs-t" tabindex="-1" data-close="/">
 <div class="lhd"><h2 id="bs-t">All projects</h2><a class="x" href="/" data-closer aria-label="Close"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"></path></svg></a></div>
 <div class="lbody">
-{projects.map((p) => <a class="pj" href={p.href}><span class="pn">{p.n}</span><span class="pk">{p.k}</span><span class="pd">{p.d}</span></a>)}
+{projects.map((p) => <a class="pj" href={p.href}><span class="pn" set:html={extTitle(p.n)} /><span class="pk">{p.k}</span><span class="pd">{p.d}</span></a>)}
 <a class="gh" href={githubAll}>All projects on GitHub</a>
 </div>
 </aside>
