@@ -113,7 +113,7 @@ async function open(path, { push = true } = {}) {
   if (busy !== ticket) return;
   const fresh = build(doc);
   const freshPanel = fresh.querySelector('[data-close]');
-  if (layer && !layer.classList.contains('out') && sameKind(panel, freshPanel) && layer.className === fresh.className) {
+  if (layer && !layer.classList.contains('out') && sameKind(panel, freshPanel) && layer.className.replace(' calm', '') === fresh.className) {
     // Previous / Next: swap the content in place
     morph(panel, freshPanel);
     panel.scrollTop = 0;
